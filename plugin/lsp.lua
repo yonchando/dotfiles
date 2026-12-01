@@ -44,7 +44,11 @@ vim.api.nvim_create_autocmd("FileType", {
             library = {
                 {
                     path = "${3rd}/luv/library",
-                    word = { "vim%.uv" }
+                    words = { "vim%.uv" }
+                },
+                {
+                    path = "nui.nvim",
+                    mods = { "nui" }
                 }
             }
         })
