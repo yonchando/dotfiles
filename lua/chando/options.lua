@@ -46,3 +46,37 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 	group = highlight_group,
 	pattern = "*",
 })
+
+-- Khmer (complex script) support.
+-- Neovim, tmux and the terminal disagree on cell widths for Khmer clusters, so stale
+-- glyphs can stay on screen. Force a full repaint when Khmer text moves or leaves the screen.
+local khmer_group = vim.api.nvim_create_augroup("KhmerRender", { clear = true })
+local khmer_pattern = "[\\u1780-\\u17ff\\u19e0-\\u19ff]"
+
+vim.api.nvim_create_autocmd({ "BufReadPost", "BufWritePost", "TextChanged", "InsertLeave" }, {
+	group = khmer_group,
+	callback = function(args)
+		local has_khmer = vim.fn.search(khmer_pattern, "nw") > 0
+		if has_khmer and not vim.b[args.buf].has_khmer then
+			-- en_us spell marks every Khmer word as bad and the undercurl adds artifacts
+			vim.opt_local.spell = false
+		end
+		vim.b[args.buf].has_khmer = has_khmer
+	end,
+})
+
+local redraw_pending = false
+vim.api.nvim_create_autocmd({ "BufWinLeave", "BufDelete", "BufWipeout", "WinClosed", "WinScrolled", "BufEnter" }, {
+	group = khmer_group,
+	callback = function(args)
+		local buf = vim.api.nvim_buf_is_valid(args.buf) and args.buf or nil
+		if not ((buf and vim.b[buf].has_khmer) or vim.b.has_khmer) or redraw_pending then
+			return
+		end
+		redraw_pending = true
+		vim.schedule(function()
+			redraw_pending = false
+			vim.cmd("redraw!")
+		end)
+	end,
+})
