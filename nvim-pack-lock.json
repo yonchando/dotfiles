@@ -62,7 +62,7 @@
       "src": "https://github.com/mason-org/mason.nvim"
     },
     "maven.nvim": {
-      "rev": "871e6d0855dd121c7ec6296b27ce9688a3d78948",
+      "rev": "5de0eaec40b0c2262e28756b5d9f845b2e1b490e",
       "src": "https://github.com/yonchando/maven.nvim"
     },
     "multiple-cursors.nvim": {
@@ -121,6 +121,10 @@
     "plenary.nvim": {
       "rev": "74b06c6c75e4eeb3108ec01852001636d85a932b",
       "src": "https://github.com/nvim-lua/plenary.nvim"
+    },
+    "render-markdown.nvim": {
+      "rev": "54380ca2a56c2b4d87e6225bcbd4acc9e2411392",
+      "src": "https://github.com/MeanderingProgrammer/render-markdown.nvim"
     },
     "spring-boot.nvim": {
       "rev": "218c0c26c14d99feca778e4d13f5ec3e8b1b60f0",

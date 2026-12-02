@@ -1,5 +1,7 @@
 vim.loader.enable()
 
+vim.g.clipboard = "osc52"
+
 vim.g.mapleader = " "
 vim.o.relativenumber = true
 vim.wo.number = true
@@ -16,7 +18,7 @@ vim.o.ignorecase = true
 vim.o.smartcase = true
 
 vim.opt.spell = true
-vim.opt.spelllang = 'en_us'
+vim.opt.spelllang = "en_us"
 
 vim.o.termguicolors = true
 
@@ -37,10 +39,10 @@ vim.opt.isfname:append("@-@")
 
 -- yank highlight
 local highlight_group = vim.api.nvim_create_augroup("YankHighlight", { clear = true })
-vim.api.nvim_create_autocmd('TextYankPost', {
-    callback = function()
-        vim.highlight.on_yank()
-    end,
-    group = highlight_group,
-    pattern = '*',
+vim.api.nvim_create_autocmd("TextYankPost", {
+	callback = function()
+		vim.highlight.on_yank()
+	end,
+	group = highlight_group,
+	pattern = "*",
 })

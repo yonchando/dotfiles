@@ -13,6 +13,7 @@ require("mason-lspconfig").setup({
     ensure_installed = {
         "vimls",
         "lua_ls",
+        "stylua",
     }
 })
 
