@@ -77,3 +77,18 @@ vim.keymap.set('n', "<leader>lsr", function() vim.cmd("lsp restart") end, opts({
 
 vim.keymap.set("t", "<esc><esc>", "<c-\\><c-n>")
 vim.keymap.set("t", "<A-w>", "<c-\\><c-n>:bd!<CR>")
+
+-- Run test by filetype
+vim.keymap.set("n", "<leader>rr", function()
+    local cmds = { java = "MavenTest", typescript = "NgTest" }
+    local cmd = cmds[vim.bo.filetype]
+    if not cmd then
+        vim.notify("No test runner for filetype: " .. vim.bo.filetype, vim.log.levels.WARN)
+        return
+    end
+    if vim.fn.exists(":" .. cmd) ~= 2 then
+        vim.notify(cmd .. " command not available", vim.log.levels.WARN)
+        return
+    end
+    vim.cmd(cmd)
+end, opts({ desc = "Run test (MavenTest / NgTest)" }))
