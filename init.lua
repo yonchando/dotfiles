@@ -67,7 +67,6 @@ vim.pack.add({
     },
     'https://github.com/mfussenegger/nvim-dap',
     'https://github.com/nvim-java/nvim-java',
-    'https://github.com/yonchando/maven.nvim',
 
     -- autocompletion
     'https://github.com/rafamadriz/friendly-snippets',
