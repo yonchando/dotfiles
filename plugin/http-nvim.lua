@@ -18,6 +18,16 @@ if ok then
             cmd = http.preview_last,
             desc = 'Http preview last request',
         },
+        {
+            keymap = '<leader>hco',
+            cmd = http.show_cookies,
+            desc = 'Http show cookies',
+        },
+        {
+            keymap = '<leader>hcc',
+            cmd = http.clear_cookies,
+            desc = 'Http clear cookies',
+        },
     }
 
     for _, value in pairs(keymaps) do
