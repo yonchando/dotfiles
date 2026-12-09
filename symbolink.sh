@@ -42,10 +42,22 @@ link_fd() {
     link "$(which fdfind)" "$HOME/.local/bin/fd"
 }
 
+# Every plugin checkout in ~/code/lua/nvim_plugin (cloned by installation.sh's
+# nvim_plugin step) -> nvim's pack start dir, so it loads automatically
+link_nvim_plugin() {
+    local dir
+    for dir in "$HOME"/code/lua/nvim_plugin/*/; do
+        [[ -d "$dir" ]] || continue
+        dir="${dir%/}"
+        link "$dir" "$HOME/.local/share/nvim/site/pack/plugin/start/$(basename "$dir")"
+    done
+}
+
 main() {
     link_local_bin
     link_dotfile
     link_fd
+    link_nvim_plugin
 }
 
 main "$@"

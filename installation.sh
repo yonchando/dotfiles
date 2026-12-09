@@ -190,6 +190,30 @@ install_neovim() {
     nvim --version | head -n1
 }
 
+# Own plugins (NVIM_PLUGINS in .local.zsh): clone into ~/code/lua/nvim_plugin
+# (symbolink.sh's link_nvim_plugin links them into nvim's pack start dir)
+install_nvim_plugin() {
+    local root="$HOME/code/lua/nvim_plugin"
+    local file="$HOME/dotfiles/.dotfiles/.local.zsh"
+    local plugins="" name
+
+    if [[ -f "$file" ]] && command -v zsh >/dev/null 2>&1; then
+        plugins="$(zsh -c 'source "$1" >/dev/null 2>&1; print -r -- "$NVIM_PLUGINS"' _ "$file")"
+    fi
+    plugins="${plugins:-${NVIM_PLUGINS:-}}"
+    if [[ -z "$plugins" ]]; then
+        echo "Skip nvim_plugin: NVIM_PLUGINS not set in $file" >&2
+        return
+    fi
+
+    mkdir -p "$root"
+    for name in $plugins; do
+        if [[ ! -d "$root/$name" ]]; then
+            git clone "git@github.com:yonchando/${name}.git" "$root/$name"
+        fi
+    done
+}
+
 install_tmux_plugin() {
     if [[ ! -d "$HOME/.tmux/plugins/tpm" ]]; then
         git clone https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm"
@@ -229,6 +253,7 @@ STEPS=(
     maven:install_maven
     node:install_node
     neovim:install_neovim
+    nvim_plugin:install_nvim_plugin
     tmux:install_tmux_plugin
     fzf:install_fzf
 )
