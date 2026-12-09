@@ -28,3 +28,5 @@ source $HOME/dotfiles/.dotfiles/.aliases.zsh
 source $HOME/dotfiles/.dotfiles/.config.zsh
 [[ -f $HOME/.local.zsh ]] && source $HOME/.local.zsh
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
+
+. "$HOME/.config/laravel-cli/env.sh"

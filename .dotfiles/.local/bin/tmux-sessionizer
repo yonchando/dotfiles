@@ -1,12 +1,25 @@
 #!/usr/bin/bash
 
-if [[ -z $WORKING_DIR && $# -eq 0 ]]; then
-    WORKING_DIR="."
-fi
-
 FIND_OPTS="--min-depth 1 --max-depth 1 --type d"
 
-FZF_CTRL_W_OPTS="ctrl-r:reload(fd . $FIND_OPTS $WORKING_DIR)"
+# Read WORKING_DIR fresh from ~/.local.zsh so edits apply without restarting
+# tmux (the tmux server's environment keeps the value from when it started).
+working_dir() {
+    local dirs=""
+    if [[ -f $HOME/.local.zsh ]]; then
+        dirs=$(zsh -c 'source "$HOME/.local.zsh" >/dev/null 2>&1; print -r -- "$WORKING_DIR"')
+    fi
+    echo "${dirs:-${WORKING_DIR:-.}}"
+}
+
+if [[ $1 == "--list" ]]; then
+    fd . $FIND_OPTS $(working_dir)
+    exit 0
+fi
+
+WORKING_DIR=$(working_dir)
+
+FZF_CTRL_W_OPTS="ctrl-r:reload($0 --list)"
 FZF_CTRL_F_OPTS="ctrl-f:reload(fd . $FIND_OPTS {})"
 FZF_BIND_OPTS="$FZF_CTRL_W_OPTS,$FZF_CTRL_F_OPTS"
 
