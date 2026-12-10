@@ -9,14 +9,9 @@ if ok then
             desc = 'Http open panel',
         },
         {
-            keymap = '<leader>hre',
+            keymap = '<leader>he',
             cmd = http.run_last,
             desc = 'Http run last request',
-        },
-        {
-            keymap = '<leader>hrl',
-            cmd = http.preview_last,
-            desc = 'Http preview last request',
         },
         {
             keymap = '<leader>hco',
