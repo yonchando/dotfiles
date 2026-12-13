@@ -1,6 +1,8 @@
-local ok, _ = pcall(require, 'maven')
+local ok, maven = pcall(require, 'maven')
 
 if ok then
+    maven.setup()
+
     vim.keymap.set('n', '<leader>mm', function()
         vim.cmd('Maven')
     end)
