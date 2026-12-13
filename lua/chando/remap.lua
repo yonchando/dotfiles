@@ -2,6 +2,8 @@ local opts = function(tbl)
     return vim.tbl_extend('keep', { noremap = true, silent = true }, tbl)
 end
 
+vim.keymap.set('n', '<A-q>', ':bd!<CR>', opts({ desc = 'Close buffer without write' }))
+
 vim.keymap.set('n', '<leader><leader>x', ':restart <CR>', opts({ desc = 'source %' }))
 vim.keymap.set('n', '<A-a>', 'ggVG')
 
@@ -79,7 +81,6 @@ end, opts({ desc = 'Lsp Restart' }))
 
 vim.keymap.set('t', '<esc><esc>', '<c-\\><c-n>')
 vim.keymap.set('t', '<A-w>', '<c-\\><c-n>:bd!<CR>')
-vim.keymap.set('n', '<A-q>', ':bd!<CR>')
 
 -- Run test by filetype
 vim.keymap.set('n', '<leader>rr', function()
