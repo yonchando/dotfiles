@@ -26,12 +26,14 @@ vim.pack.add({
     'https://github.com/nvim-lualine/lualine.nvim',
     { src = 'https://github.com/akinsho/bufferline.nvim', version = vim.version.range('4.x') },
 
-    -- formatting
-    'https://github.com/stevearc/conform.nvim.git',
-
     -- Treesitter
     'https://github.com/nvim-treesitter/nvim-treesitter-textobjects',
     'https://github.com/nvim-treesitter/nvim-treesitter',
+
+    -- Teelescope
+    'https://github.com/nvim-telescope/telescope-fzf-native.nvim',
+    'https://github.com/nvim-telescope/telescope-ui-select.nvim',
+    'https://github.com/nvim-telescope/telescope.nvim',
 
     -- nav
     'https://github.com/nvim-tree/nvim-tree.lua',
@@ -49,10 +51,8 @@ vim.pack.add({
     'https://github.com/tpope/vim-dadbod',
     'https://github.com/MeanderingProgrammer/render-markdown.nvim',
 
-    -- Teelescope
-    'https://github.com/nvim-telescope/telescope-fzf-native.nvim',
-    'https://github.com/nvim-telescope/telescope-ui-select.nvim',
-    'https://github.com/nvim-telescope/telescope.nvim',
+    -- formatting
+    'https://github.com/stevearc/conform.nvim.git',
 
     -- LSP
     'https://github.com/onsails/lspkind.nvim',
@@ -61,6 +61,7 @@ vim.pack.add({
     'https://github.com/mason-org/mason-lspconfig.nvim',
     'https://github.com/folke/lazydev.nvim',
 
+    -- Java/Spring
     {
         src = 'https://github.com/JavaHello/spring-boot.nvim',
         version = '218c0c26c14d99feca778e4d13f5ec3e8b1b60f0',

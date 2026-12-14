@@ -111,6 +111,25 @@ nvim_tree.setup({
             return { buffer = bufnr, noremap = true, silent = true, nowait = true, desc = desc }
         end
 
+        local builtin = require('telescope.builtin')
+        vim.keymap.set('n', '<leader>fg', function()
+            ---@type nvim_tree.api.Node?
+            local node = api.tree.get_node_under_cursor()
+
+            if node then
+                local cwd = node.absolute_path
+
+                if node.type == 'file' then
+                    cwd = node.parent.absolute_path
+                end
+
+                builtin.live_grep({
+                    cwd = cwd,
+                    preview = true,
+                })
+            end
+        end, o('Live grep on current directory'))
+
         vim.keymap.set('n', 'a', create_relative, o('nvim-tree: Create (relative ./)'))
 
         vim.keymap.set('n', '<CR>', open_or_collapse, o('Open / collapse recursively'))

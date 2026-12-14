@@ -37,7 +37,7 @@ vim.keymap.set('n', '<Left>', '10<C-w>>')
 vim.keymap.set('n', '<Up>', '<C-w>10+')
 vim.keymap.set('n', '<Down>', '<C-w>10-')
 
--- Save
+-- Save and quite
 vim.keymap.set({ 'n', 'i' }, '<C-s>', vim.cmd.wa, opts({ desc = 'Save all' }))
 vim.keymap.set('n', '<leader>q', vim.cmd.wqa, opts({ desc = 'Save all and exit nvim' }))
 vim.keymap.set('n', '<A-q>', ':bd!<CR>', opts({ desc = 'Close buffer without write' }))
