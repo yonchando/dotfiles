@@ -2,8 +2,6 @@ local opts = function(tbl)
     return vim.tbl_extend('keep', { noremap = true, silent = true }, tbl)
 end
 
-vim.keymap.set('n', '<A-q>', ':bd!<CR>', opts({ desc = 'Close buffer without write' }))
-
 vim.keymap.set('n', '<leader><leader>x', ':restart <CR>', opts({ desc = 'source %' }))
 vim.keymap.set('n', '<A-a>', 'ggVG')
 
@@ -42,12 +40,12 @@ vim.keymap.set('n', '<Down>', '<C-w>10-')
 -- Save
 vim.keymap.set({ 'n', 'i' }, '<C-s>', vim.cmd.wa, opts({ desc = 'Save all' }))
 vim.keymap.set('n', '<leader>q', vim.cmd.wqa, opts({ desc = 'Save all and exit nvim' }))
+vim.keymap.set('n', '<A-q>', ':bd!<CR>', opts({ desc = 'Close buffer without write' }))
 
 -- Split Screen
 vim.keymap.set('n', '<leader>sp', vim.cmd.sp, opts({ desc = '[Sp]lit Screen' }))
 vim.keymap.set('n', '<leader>vsp', vim.cmd.vs, opts({ desc = '[Sp]lit Screen' }))
 vim.keymap.set('n', '<leader>z', vim.cmd.only, opts({ desc = 'Full on current split screen' }))
-vim.keymap.set('n', '<A-x>', '<C-w>c', opts({ desc = 'Close split screen' }))
 
 -- General Config
 vim.keymap.set('n', '<leader>/', vim.cmd.nohlsearch, opts({ desc = 'No search highlight' }))
@@ -82,9 +80,21 @@ end, opts({ desc = 'Lsp Restart' }))
 vim.keymap.set('t', '<esc><esc>', '<c-\\><c-n>')
 vim.keymap.set('t', '<A-w>', '<c-\\><c-n>:bd!<CR>')
 
+local qflistMap = {
+    ['<leader>cq'] = 'copen',
+    ['<leader>cx'] = 'cclose',
+    ['<leader>cw'] = 'cwindow',
+}
+
+for key, cmd in pairs(qflistMap) do
+    vim.keymap.set('n', key, function()
+        vim.cmd(cmd)
+    end)
+end
+
 -- Run test by filetype
 vim.keymap.set('n', '<leader>rr', function()
-    local cmds = { java = 'MavenTest', typescript = 'NgTest' }
+    local cmds = { java = 'MavenTest', typescript = 'NgTest', go = 'GoTest' }
     local cmd = cmds[vim.bo.filetype]
     if not cmd then
         vim.notify('No test runner for filetype: ' .. vim.bo.filetype, vim.log.levels.WARN)

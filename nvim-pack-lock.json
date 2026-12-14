@@ -33,6 +33,14 @@
       "rev": "166c03131e6a3528f692dd89f37668d991f17baa",
       "src": "https://github.com/lewis6991/gitsigns.nvim"
     },
+    "go.nvim": {
+      "rev": "7be72a67e3850d9dae7fd46681c7c8d521e1d98c",
+      "src": "https://github.com/ray-x/go.nvim"
+    },
+    "guihua.lua": {
+      "rev": "4c513d5dac550af77034cced421967b393261509",
+      "src": "https://github.com/ray-x/guihua.lua"
+    },
     "http.nvim": {
       "rev": "30b458f6beed2032458735b2d6889a292565cf11",
       "src": "https://github.com/yonchando/http.nvim"
