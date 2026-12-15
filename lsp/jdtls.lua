@@ -1,13 +1,5 @@
-local root_dir = vim.fs.root(0, { 'pom.xml', 'build.gradle', 'mvnw', 'gradlew' })
-
--- each project needs its own workspace folder
----@diagnostic disable-next-line: param-type-mismatch
-local project_name = vim.fn.fnamemodify(root_dir, ':p:h:t')
-local workspace_dir = vim.fn.stdpath('data') .. '/jdtls-workspace/' .. project_name
-
+-- cmd, workspace (-data) and root_markers are provided by nvim-java (plugin/java.lua)
 return {
-    cmd = { 'jdtls', '-data', workspace_dir },
-    root_dir = root_dir,
     settings = {
         java = {
             codeGeneration = {
@@ -16,6 +8,22 @@ return {
             templates = {
                 fileHeader = {},
                 typeComment = { ' ' },
+            },
+            -- static imports jdtls should suggest/auto-import (e.g. assertThat)
+            completion = {
+                favoriteStaticMembers = {
+                    "org.assertj.core.api.Assertions.*",
+                    "org.junit.jupiter.api.Assertions.*",
+                    "org.junit.jupiter.api.Assumptions.*",
+                    "org.mockito.Mockito.*",
+                    "org.mockito.ArgumentMatchers.*",
+                    "org.hamcrest.Matchers.*",
+                    "org.hamcrest.MatcherAssert.*",
+                },
+                filteredTypes = { "com.sun.*", "java.awt.*", "jdk.*", "sun.*" },
+            },
+            configuration = {
+                updateBuildConfiguration = "automatic",
             },
         },
     },
