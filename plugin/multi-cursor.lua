@@ -1,3 +1,18 @@
+local ok, cursors = pcall(require, 'multiple-cursors')
+
+if not ok then
+    return
+end
+
+cursors.setup({
+    pre_hook = function()
+        autopairs.disable()
+    end,
+    post_hook = function()
+        autopairs.enable()
+    end,
+})
+
 local keys = {
     {
         keymap = '<C-n>',

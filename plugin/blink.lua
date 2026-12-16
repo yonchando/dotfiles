@@ -1,4 +1,9 @@
-local cmp = require('blink.cmp')
+local ok, cmp = pcall(require,'blink.cmp')
+
+if not ok then
+	return
+end
+
 cmp.build():pwait()
 
 local function show_lsp(c)

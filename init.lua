@@ -50,9 +50,14 @@ vim.pack.add({
     'https://github.com/mbbill/undotree',
     'https://github.com/tpope/vim-dadbod',
     'https://github.com/MeanderingProgrammer/render-markdown.nvim',
-
-    -- formatting
+    'https://github.com/xzbdmw/colorful-menu.nvim',
     'https://github.com/stevearc/conform.nvim.git',
+
+    -- autocompletion
+    'https://github.com/rafamadriz/friendly-snippets',
+    'https://github.com/L3MON4D3/LuaSnip',
+    'https://github.com/saghen/blink.lib',
+    'https://github.com/saghen/blink.cmp',
 
     -- LSP
     'https://github.com/onsails/lspkind.nvim',
@@ -72,13 +77,6 @@ vim.pack.add({
     -- go
     'https://github.com/ray-x/guihua.lua',
     'https://github.com/ray-x/go.nvim',
-
-    -- autocompletion
-    'https://github.com/rafamadriz/friendly-snippets',
-    'https://github.com/L3MON4D3/LuaSnip',
-    'https://github.com/saghen/blink.lib',
-    'https://github.com/saghen/blink.cmp',
-    'https://github.com/xzbdmw/colorful-menu.nvim',
 }, {
     confirm = false,
 })
