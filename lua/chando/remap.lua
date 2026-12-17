@@ -92,10 +92,11 @@ for key, cmd in pairs(qflistMap) do
     end)
 end
 
--- Run test by filetype
-vim.keymap.set('n', '<leader>rr', function()
-    local cmds = { java = 'MavenTest', typescript = 'NgTest', go = 'GoTest' }
-    local cmd = cmds[vim.bo.filetype]
+local test_cmds = { java = 'MavenTest', typescript = 'NgTest', go = 'GoTest' }
+
+-- Run test by filetype; arg is passed to the runner (e.g. '-n' for nearest)
+local function run_test(arg)
+    local cmd = test_cmds[vim.bo.filetype]
     if not cmd then
         vim.notify('No test runner for filetype: ' .. vim.bo.filetype, vim.log.levels.WARN)
         return
@@ -104,5 +105,17 @@ vim.keymap.set('n', '<leader>rr', function()
         vim.notify(cmd .. ' command not available', vim.log.levels.WARN)
         return
     end
-    vim.cmd(cmd)
-end, opts({ desc = 'Run test (MavenTest / NgTest)' }))
+    vim.cmd(arg and (cmd .. ' ' .. arg) or cmd)
+end
+
+vim.keymap.set('n', '<leader>rr', function()
+    run_test()
+end, opts({ desc = 'Test: pick / run (MavenTest, NgTest, GoTest)' }))
+
+vim.keymap.set('n', '<leader>rc', function()
+    run_test('-n')
+end, opts({ desc = 'Test: run nearest at cursor' }))
+
+vim.keymap.set('n', '<leader>rf', function()
+    run_test('-f')
+end, opts({ desc = 'Test: run current file' }))
