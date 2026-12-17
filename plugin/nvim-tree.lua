@@ -131,9 +131,8 @@ nvim_tree.setup({
         end, o('Live grep on current directory'))
 
         vim.keymap.set('n', 'a', create_relative, o('nvim-tree: Create (relative ./)'))
-        vim.keymap.set('n', 'a', create_relative, o('nvim-tree: Create (relative ./)'))
-        vim.keymap.set('n', 'j', 'jzz', o('nvim-tree: Create (relative ./)'))
-        vim.keymap.set('n', 'k', 'kzz', o('nvim-tree: Create (relative ./)'))
+        vim.keymap.set('n', 'j', 'jzz', o('nvim-tree: Down (centered)'))
+        vim.keymap.set('n', 'k', 'kzz', o('nvim-tree: Up (centered)'))
 
         vim.keymap.set('n', '<CR>', open_or_collapse, o('Open / collapse recursively'))
         vim.keymap.set('n', 'o', open_or_collapse, o('Open / collapse recursively'))
