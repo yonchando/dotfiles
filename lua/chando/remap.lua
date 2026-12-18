@@ -4,6 +4,7 @@ end
 
 vim.keymap.set('n', '<leader><leader>x', ':restart <CR>', opts({ desc = 'source %' }))
 vim.keymap.set('n', '<A-a>', 'ggVG')
+vim.keymap.set('n', 'q', '<Nop>', opts({ desc = 'Disable macro recording' }))
 
 vim.keymap.set('n', '<A-[>', '<C-o>zz', opts({ desc = 'Jump back' }))
 vim.keymap.set('n', '<A-]>', '<C-i>zz', opts({ desc = 'Jump forward' }))
