@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# pvm: switch the default php between versions installed side by side
+# (ondrej/php PPA) using update-alternatives
+set -euo pipefail
+
+# Alternatives switched together with php
+NAMES=(php phar phar.phar php-config phpize)
+
+usage() {
+    cat <<EOF
+Usage: pvm <command>
+  list         installed PHP versions (* = current)
+  current      current default PHP version
+  use <ver>    make <ver> (e.g. 8.4) the default php
+EOF
+}
+
+current() {
+    local target
+    target="$(readlink -f /etc/alternatives/php 2>/dev/null || true)"
+    [[ "$target" =~ php([0-9]+\.[0-9]+)$ ]] && echo "${BASH_REMATCH[1]}"
+}
+
+list() {
+    local cur bin ver
+    cur="$(current || true)"
+    for bin in /usr/bin/php[0-9]*.[0-9]*; do
+        [[ -x "$bin" ]] || continue
+        ver="${bin#/usr/bin/php}"
+        [[ "$ver" =~ ^[0-9]+\.[0-9]+$ ]] || continue
+        if [[ "$ver" == "$cur" ]]; then
+            echo "* $ver"
+        else
+            echo "  $ver"
+        fi
+    done
+}
+
+use() {
+    local ver="${1:-}" name
+    if [[ -z "$ver" ]]; then
+        usage >&2
+        return 1
+    fi
+    if [[ ! -x "/usr/bin/php${ver}" ]]; then
+        echo "PHP ${ver} is not installed (see 'pvm list')" >&2
+        return 1
+    fi
+    for name in "${NAMES[@]}"; do
+        if update-alternatives --list "$name" >/dev/null 2>&1 && [[ -e "/usr/bin/${name}${ver}" ]]; then
+            sudo update-alternatives --set "$name" "/usr/bin/${name}${ver}" >/dev/null
+        fi
+    done
+    php -v | head -n1
+}
+
+case "${1:-}" in
+    list|ls) list ;;
+    current)  current ;;
+    use)      shift; use "$@" ;;
+    -h|--help|"") usage ;;
+    *) echo "Unknown command: $1" >&2; usage >&2; exit 1 ;;
+esac

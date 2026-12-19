@@ -19,6 +19,7 @@ link() {
 
 link_local_bin() {
     link "$DOTFILES/.dotfiles/.local/bin/tmux-sessionizer" "$HOME/.local/bin/tmux-sessionizer"
+    link "$DOTFILES/.dotfiles/.local/bin/pvm" "$HOME/.local/bin/pvm"
 }
 
 init_local_zsh() {

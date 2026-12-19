@@ -9,12 +9,44 @@ install_packages() {
     sudo apt install -y ninja-build gettext cmake
 }
 
+LOCAL_ZSH="$HOME/dotfiles/.dotfiles/.local.zsh"
+
+# Config variables in .local.zsh that install steps read
+LOCAL_ZSH_VARS=(WORKING_DIR PHP_VERSIONS NVIM_PLUGINS)
+
+# Append 'export <NAME>=""' to .local.zsh if it isn't there (never overwrites)
+ensure_local_zsh_var() {
+    local name="$1"
+    touch "$LOCAL_ZSH"
+    if ! grep -q "^export ${name}=" "$LOCAL_ZSH"; then
+        echo "export ${name}=\"\"" >> "$LOCAL_ZSH"
+        echo "Added empty ${name} to $LOCAL_ZSH"
+    fi
+}
+
+# Print the value of <NAME> from .local.zsh (falls back to the env var)
+read_local_zsh_var() {
+    local name="$1" value=""
+    if [[ -f "$LOCAL_ZSH" ]] && command -v zsh >/dev/null 2>&1; then
+        value="$(zsh -c 'source "$1" >/dev/null 2>&1; print -r -- "${(P)2}"' _ "$LOCAL_ZSH" "$name")"
+    fi
+    printf '%s' "${value:-${!name:-}}"
+}
+
+warn_empty_var() {
+    echo "Warning: $1 is empty in $LOCAL_ZSH, skipping $2" >&2
+}
+
 set_default_shell() {
-    local zsh_path
+    local zsh_path name
     zsh_path="$(command -v zsh)"
     if [[ "$SHELL" != "$zsh_path" ]]; then
         chsh -s "$zsh_path"
     fi
+
+    for name in "${LOCAL_ZSH_VARS[@]}"; do
+        ensure_local_zsh_var "$name"
+    done
 }
 
 install_python() {
@@ -140,6 +172,69 @@ install_maven() {
     "/opt/${name}/bin/mvn" -version
 }
 
+install_nginx() {
+    sudo apt install -y nginx
+    nginx -v
+}
+
+# PHP_VERSIONS in .local.zsh (e.g. "8.4 8.3"): installed side by side from the
+# ondrej/php PPA; the first one becomes the default php (via pvm)
+install_php() {
+    local versions v first="" pkg
+    local -a pkgs
+
+    versions="$(read_local_zsh_var PHP_VERSIONS)"
+    if [[ -z "$versions" ]]; then
+        warn_empty_var PHP_VERSIONS php
+        return
+    fi
+
+    if ! compgen -G "/etc/apt/sources.list.d/*ondrej*" >/dev/null; then
+        sudo apt install -y software-properties-common
+        sudo add-apt-repository -y ppa:ondrej/php
+        sudo apt update
+    fi
+
+    for v in $versions; do
+        if ! apt-cache show "php${v}-cli" >/dev/null 2>&1; then
+            echo "Warning: php${v}-cli is not available in apt, skipping PHP ${v}" >&2
+            continue
+        fi
+        pkgs=()
+        for pkg in cli fpm common mbstring xml curl zip mysql pgsql sqlite3 bcmath intl gd redis; do
+            pkgs+=("php${v}-${pkg}")
+        done
+        sudo apt install -y "${pkgs[@]}"
+        [[ -z "$first" ]] && first="$v"
+    done
+
+    if [[ -z "$first" ]]; then
+        echo "No PHP version from PHP_VERSIONS could be installed" >&2
+        return 1
+    fi
+
+    "$HOME/dotfiles/.dotfiles/.local/bin/pvm" use "$first"
+
+    if [[ ! -x "$HOME/.local/bin/composer" ]]; then
+        local tmp expected actual
+        tmp="$(mktemp -d)"
+        curl -fsSL https://getcomposer.org/installer -o "$tmp/composer-setup.php"
+        expected="$(curl -fsSL https://composer.github.io/installer.sig)"
+        actual="$(sha384sum "$tmp/composer-setup.php" | awk '{print $1}')"
+        if [[ "$expected" != "$actual" ]]; then
+            echo "Composer installer checksum mismatch" >&2
+            rm -rf "$tmp"
+            return 1
+        fi
+        mkdir -p "$HOME/.local/bin"
+        php "$tmp/composer-setup.php" --quiet --install-dir="$HOME/.local/bin" --filename=composer
+        rm -rf "$tmp"
+    fi
+
+    php -v | head -n1
+    "$HOME/.local/bin/composer" --version
+}
+
 install_node() {
     export NVM_DIR="$HOME/.nvm"
 
@@ -194,15 +289,11 @@ install_neovim() {
 # (symbolink.sh's link_nvim_plugin links them into nvim's pack start dir)
 install_nvim_plugin() {
     local root="$HOME/code/lua/nvim_plugin"
-    local file="$HOME/dotfiles/.dotfiles/.local.zsh"
-    local plugins="" name
+    local plugins name
 
-    if [[ -f "$file" ]] && command -v zsh >/dev/null 2>&1; then
-        plugins="$(zsh -c 'source "$1" >/dev/null 2>&1; print -r -- "$NVIM_PLUGINS"' _ "$file")"
-    fi
-    plugins="${plugins:-${NVIM_PLUGINS:-}}"
+    plugins="$(read_local_zsh_var NVIM_PLUGINS)"
     if [[ -z "$plugins" ]]; then
-        echo "Skip nvim_plugin: NVIM_PLUGINS not set in $file" >&2
+        warn_empty_var NVIM_PLUGINS nvim_plugin
         return
     fi
 
@@ -251,6 +342,8 @@ STEPS=(
     go:install_go
     java:install_java
     maven:install_maven
+    nginx:install_nginx
+    php:install_php
     node:install_node
     neovim:install_neovim
     nvim_plugin:install_nvim_plugin
