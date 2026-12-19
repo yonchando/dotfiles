@@ -12,7 +12,7 @@ install_packages() {
 LOCAL_ZSH="$HOME/dotfiles/.dotfiles/.local.zsh"
 
 # Config variables in .local.zsh that install steps read
-LOCAL_ZSH_VARS=(WORKING_DIR PHP_VERSIONS NVIM_PLUGINS)
+LOCAL_ZSH_VARS=(WORKING_DIR PHP_VERSIONS NVIM_PLUGINS PROJECT_PATH)
 
 # Append 'export <NAME>=""' to .local.zsh if it isn't there (never overwrites)
 ensure_local_zsh_var() {
