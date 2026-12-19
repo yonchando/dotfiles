@@ -1,3 +1,16 @@
+-- multiple cursor
+local cursor = require('multiple-cursors')
+local autopairs = require('nvim-autopairs')
+
+cursor.setup({
+    pre_hook = function()
+        autopairs.disable()
+    end,
+    post_hook = function()
+        autopairs.enable()
+    end,
+})
+
 local keys = {
     {
         keymap = '<C-n>',

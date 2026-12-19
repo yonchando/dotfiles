@@ -1,5 +1,4 @@
 local autopairs = require('nvim-autopairs')
-
 autopairs.setup({})
 
 -- indent blankline
@@ -9,19 +8,8 @@ require('ibl').setup({
         show_end = false,
     },
 })
-vim.opt.list = true
+vim.o.list = true
 vim.opt.listchars:append('space:⋅')
-vim.opt.fillchars:append('lastline:⋅')
-
--- multiple cursor
-require('multiple-cursors').setup({
-    pre_hook = function()
-        autopairs.disable()
-    end,
-    post_hook = function()
-        autopairs.enable()
-    end,
-})
 
 -- undo tree
 vim.keymap.set('n', '<leader>u', vim.cmd.UndotreeToggle, {

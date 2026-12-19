@@ -7,7 +7,7 @@ vim.o.relativenumber = true
 vim.wo.number = true
 vim.o.mouse = 'a'
 
-vim.opt.wrap = false
+vim.o.wrap = false
 
 vim.o.tabstop = 4
 vim.o.softtabstop = 4
@@ -17,8 +17,8 @@ vim.o.smartindent = true
 vim.o.ignorecase = true
 vim.o.smartcase = true
 
-vim.opt.spell = true
-vim.opt.spelllang = 'en_us'
+vim.o.spell = true
+vim.o.spelllang = 'en_us'
 
 vim.o.termguicolors = true
 
@@ -31,17 +31,21 @@ vim.o.undodir = vim.fn.stdpath('data') .. '/undodir//'
 vim.o.foldlevel = 99
 vim.o.foldlevelstart = 99
 vim.o.foldtext = ''
-vim.opt.fillchars:append({ fold = ' ' })
+-- global so buffers loaded in the background (gd, references) still get treesitter folds;
+-- returns 0 for buffers without a parser
+vim.o.foldmethod = 'expr'
+vim.o.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+vim.o.fillchars = 'fold: ,lastline:⋅'
 
 vim.o.signcolumn = 'yes'
 vim.o.colorcolumn = '120'
-vim.opt.isfname:append('@-@')
+vim.o.isfname = vim.o.isfname .. ',@-@'
 
 -- yank highlight
 local highlight_group = vim.api.nvim_create_augroup('YankHighlight', { clear = true })
 vim.api.nvim_create_autocmd('TextYankPost', {
     callback = function()
-        vim.highlight.on_yank()
+        vim.hl.hl_op()
     end,
     group = highlight_group,
     pattern = '*',
@@ -59,7 +63,7 @@ vim.api.nvim_create_autocmd({ 'BufReadPost', 'BufWritePost', 'TextChanged', 'Ins
         local has_khmer = vim.fn.search(khmer_pattern, 'nw') > 0
         if has_khmer and not vim.b[args.buf].has_khmer then
             -- en_us spell marks every Khmer word as bad and the undercurl adds artifacts
-            vim.opt_local.spell = false
+            vim.wo[0][0].spell = false
         end
         vim.b[args.buf].has_khmer = has_khmer
     end,

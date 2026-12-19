@@ -22,8 +22,6 @@ for _, value in pairs(tree.get_installed()) do
         pattern = vim.treesitter.language.get_filetypes(value),
         callback = function()
             vim.treesitter.start()
-            vim.wo[0][0].foldmethod = "expr"
-            vim.wo[0][0].foldexpr = "v:lua.vim.treesitter.foldexpr()"
             vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
         end,
     })
