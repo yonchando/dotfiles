@@ -141,6 +141,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
         local commands = {
             { "ide-helper:generate", "vendor/_ide_helper.php" },
             { "ide-helper:models",   "--nowrite",             "--filename=vendor/_ide_helper_models.php" },
+            { "ide-helper:meta",     "--filename=vendor/.phpstorm.meta.php" },
         }
 
         local function run(index)
