@@ -9,6 +9,7 @@ end
 
 cmp.setup({
     cmdline = { enabled = true },
+
     completion = {
         keyword = { range = 'prefix' },
 
@@ -43,8 +44,6 @@ cmp.setup({
             auto_show = true,
             auto_show_delay_ms = 500,
         },
-
-        ghost_text = { enabled = false },
     },
 
     sources = {
@@ -62,56 +61,7 @@ cmp.setup({
 
     keymap = {
         preset = 'default',
-
-        ['<A-2>'] = {
-            function(c)
-                c.accept({ index = 2 })
-            end,
-        },
-        ['<A-3>'] = {
-            function(c)
-                c.accept({ index = 3 })
-            end,
-        },
-        ['<A-4>'] = {
-            function(c)
-                c.accept({ index = 4 })
-            end,
-        },
-        ['<A-5>'] = {
-            function(c)
-                c.accept({ index = 5 })
-            end,
-        },
-        ['<A-6>'] = {
-            function(c)
-                c.accept({ index = 6 })
-            end,
-        },
-        ['<A-7>'] = {
-            function(c)
-                c.accept({ index = 7 })
-            end,
-        },
-        ['<A-8>'] = {
-            function(c)
-                c.accept({ index = 8 })
-            end,
-        },
-        ['<A-9>'] = {
-            function(c)
-                c.accept({ index = 9 })
-            end,
-        },
-        ['<A-0>'] = {
-            function(c)
-                c.accept({ index = 10 })
-            end,
-        },
-
         ['<C-Space>'] = { show_lsp },
-        -- tmux/terminals without extended keys send Ctrl+Space as NUL (<C-@>),
-        -- which in insert mode re-inserts the last inserted text
         ['<C-@>'] = { show_lsp },
         ['<C-j>'] = {
             function(c)
@@ -121,4 +71,6 @@ cmp.setup({
             end,
         },
     },
+
+    fuzzy = { implementation = 'prefer_rust_with_warning' },
 })
