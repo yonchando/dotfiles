@@ -257,7 +257,7 @@ install_node() {
 }
 
 install_neovim() {
-    local src="$HOME/.local/src/neovim"
+    local src="$HOME/neovim"
 
     if command -v nvim >/dev/null 2>&1; then
         nvim --version | head -n1
@@ -275,7 +275,7 @@ install_neovim() {
         make distclean
         # Clean PATH: Windows entries leaked in by WSL can break the build
         PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
-            make CMAKE_BUILD_TYPE=RelWithDebInfo
+            make CMAKE_BUILD_TYPE=Release
         # Package as .deb so it can be removed cleanly with "sudo apt remove neovim"
         cd build
         cpack -G DEB
