@@ -69,10 +69,6 @@ vim.pack.add({
     'https://github.com/mfussenegger/nvim-dap',
     'https://github.com/nvim-java/nvim-java',
 
-    -- go
-    'https://github.com/ray-x/guihua.lua',
-    'https://github.com/ray-x/go.nvim',
-
     -- autocompletion
     'https://github.com/rafamadriz/friendly-snippets',
     'https://github.com/L3MON4D3/LuaSnip',
