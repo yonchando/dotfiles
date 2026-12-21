@@ -93,10 +93,21 @@ for key, cmd in pairs(qflistMap) do
     end)
 end
 
-local test_cmds = { java = 'MavenTest', typescript = 'NgTest', go = 'GoTest' }
+local test_cmds = { java = 'MavenTest', typescript = 'NgTest' }
 
--- Run test by filetype; arg is passed to the runner (e.g. '-n' for nearest)
+-- Go calls go.nvim (require('golang')) directly
+local go_tests = { ['-n'] = 'test_nearest', ['-f'] = 'test_file', ['-L'] = 'test_last', [''] = 'test_list' }
+
+-- Run test by filetype; arg is passed to the runner (e.g. '-n' for nearest, '-L' for last)
 local function run_test(arg)
+    if vim.bo.filetype == 'go' then
+        local ok, go = pcall(require, 'golang')
+        if not ok then
+            vim.notify('go.nvim (golang) not available', vim.log.levels.WARN)
+            return
+        end
+        return go[go_tests[arg or '']]()
+    end
     local cmd = test_cmds[vim.bo.filetype]
     if not cmd then
         vim.notify('No test runner for filetype: ' .. vim.bo.filetype, vim.log.levels.WARN)
@@ -111,7 +122,7 @@ end
 
 vim.keymap.set('n', '<leader>rr', function()
     run_test()
-end, opts({ desc = 'Test: pick / run (MavenTest, NgTest, GoTest)' }))
+end, opts({ desc = 'Test: pick / run (MavenTest, NgTest, go.nvim)' }))
 
 vim.keymap.set('n', '<leader>rc', function()
     run_test('-n')
@@ -120,3 +131,7 @@ end, opts({ desc = 'Test: run nearest at cursor' }))
 vim.keymap.set('n', '<leader>rf', function()
     run_test('-f')
 end, opts({ desc = 'Test: run current file' }))
+
+vim.keymap.set('n', '<leader>re', function()
+    run_test('-L')
+end, opts({ desc = 'Test: re-run last' }))
