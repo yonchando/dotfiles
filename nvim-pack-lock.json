@@ -33,10 +33,6 @@
       "rev": "af9d944f1975414b5642cc189fb80af65f04d547",
       "src": "https://github.com/lewis6991/gitsigns.nvim"
     },
-    "guihua.lua": {
-      "rev": "4c513d5dac550af77034cced421967b393261509",
-      "src": "https://github.com/ray-x/guihua.lua"
-    },
     "indent-blankline.nvim": {
       "rev": "241f445e6b6e71880a5c535d450e36d9e85c9f61",
       "src": "https://github.com/lukas-reineke/indent-blankline.nvim"
