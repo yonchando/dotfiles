@@ -135,3 +135,34 @@ end, opts({ desc = 'Test: run current file' }))
 vim.keymap.set('n', '<leader>re', function()
     run_test('-L')
 end, opts({ desc = 'Test: re-run last' }))
+
+-- Toggle the test output of the runner for this buffer (go.nvim, maven.nvim, angular.nvim)
+local function toggle_output(module, name)
+    return function()
+        local ok, plugin = pcall(require, module)
+        if not ok then
+            vim.notify(name .. ' not available', vim.log.levels.WARN)
+            return
+        end
+        plugin.test_output()
+    end
+end
+
+local outputs = {
+    go = toggle_output('golang', 'go.nvim (golang)'),
+    java = toggle_output('maven', 'maven.nvim'),
+    typescript = toggle_output('angular', 'angular.nvim'),
+}
+outputs.htmlangular = outputs.typescript
+outputs.maven_console = outputs.java
+
+vim.keymap.set('n', '<A-4>', function()
+    -- Inside an output terminal: toggle (close) that one
+    local ft = (vim.b.golang_cmd and 'go') or (vim.b.angular_cmd and 'typescript') or vim.bo.filetype
+    local toggle = outputs[ft]
+    if not toggle then
+        vim.notify('No test output for filetype: ' .. ft, vim.log.levels.WARN)
+        return
+    end
+    toggle()
+end, opts({ desc = 'Test: toggle output (go, maven, angular)' }))
