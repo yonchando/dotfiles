@@ -19,6 +19,11 @@ alias lt='tree -h -L'
 alias md='mkdir -p'
 alias rd=rmdir
 
+# trash
+alias rm='trash-put'
+alias tl='trash-list'
+alias tre='trash-restore'
+
 # List directory contents
 alias lsa='exa -lah'
 alias l='exa -lah'
