@@ -285,7 +285,7 @@ install_neovim() {
     nvim --version | head -n1
 }
 
-# Own plugins (NVIM_PLUGINS in .local.zsh): clone into ~/code/lua/nvim_plugin
+# Own plugins (NVIM_PLUGINS in .local.zsh): clone or update in ~/code/lua/nvim_plugin
 # (symbolink.sh's link_nvim_plugin links them into nvim's pack start dir)
 install_nvim_plugin() {
     local root="$HOME/code/lua/nvim_plugin"
@@ -301,6 +301,8 @@ install_nvim_plugin() {
     for name in $plugins; do
         if [[ ! -d "$root/$name" ]]; then
             git clone "git@github.com:yonchando/${name}.git" "$root/$name"
+        elif ! git -C "$root/$name" pull --ff-only; then
+            echo "warning: could not update $name, skipping" >&2
         fi
     done
 }
