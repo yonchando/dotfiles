@@ -100,15 +100,23 @@ local test_cmds = { ['angular.json'] = 'NgTest', ['pom.xml'] = 'MavenTest' }
 -- Go calls go.nvim (require('golang')) directly
 local go_tests = { ['-n'] = 'test_nearest', ['-f'] = 'test_file', ['-L'] = 'test_last', [''] = 'test_list' }
 
--- Run test by the project of the cwd (nearest marker, upward); arg is passed to the runner (e.g. '-n' for nearest, '-L' for last)
-local function run_test(arg)
+-- Marker of the cwd's project (nearest one, searching upward); warns and returns nil when there is none
+local function project_marker()
     local cwd = vim.fn.getcwd()
     local found = vim.fs.find(test_markers, { path = cwd, upward = true, type = 'file' })[1]
     if not found then
         vim.notify('No test runner: no ' .. table.concat(test_markers, ' / ') .. ' in ' .. cwd, vim.log.levels.WARN)
         return
     end
-    local marker = vim.fs.basename(found)
+    return vim.fs.basename(found)
+end
+
+-- Run test by the project of the cwd; arg is passed to the runner (e.g. '-n' for nearest, '-L' for last)
+local function run_test(arg)
+    local marker = project_marker()
+    if not marker then
+        return
+    end
     if marker == 'go.mod' then
         local ok, go = pcall(require, 'golang')
         if not ok then
@@ -141,33 +149,25 @@ vim.keymap.set('n', '<leader>re', function()
     run_test('-L')
 end, opts({ desc = 'Test: re-run last' }))
 
--- Toggle the test output of the runner for this buffer (go.nvim, maven.nvim, angular.nvim)
-local function toggle_output(module, name)
-    return function()
-        local ok, plugin = pcall(require, module)
-        if not ok then
-            vim.notify(name .. ' not available', vim.log.levels.WARN)
-            return
-        end
-        plugin.test_output()
-    end
-end
-
-local outputs = {
-    go = toggle_output('golang', 'go.nvim (golang)'),
-    java = toggle_output('maven', 'maven.nvim'),
-    typescript = toggle_output('angular', 'angular.nvim'),
-}
-outputs.htmlangular = outputs.typescript
-outputs.maven_console = outputs.java
+-- Project marker -> plugin module whose test output <A-4> toggles
+local output_modules = { ['angular.json'] = 'angular', ['pom.xml'] = 'maven', ['go.mod'] = 'golang' }
 
 vim.keymap.set('n', '<A-4>', function()
-    -- Inside an output terminal: toggle (close) that one
-    local ft = (vim.b.golang_cmd and 'go') or (vim.b.angular_cmd and 'typescript') or vim.bo.filetype
-    local toggle = outputs[ft]
-    if not toggle then
-        vim.notify('No test output for filetype: ' .. ft, vim.log.levels.WARN)
+    -- Inside an output window: toggle (close) that one, whatever the cwd is
+    local module = (vim.b.golang_cmd and 'golang')
+        or (vim.b.angular_cmd and 'angular')
+        or (vim.bo.filetype == 'maven_console' and 'maven')
+    if not module then
+        local marker = project_marker()
+        if not marker then
+            return
+        end
+        module = output_modules[marker]
+    end
+    local ok, plugin = pcall(require, module)
+    if not ok then
+        vim.notify(module .. ' plugin not available', vim.log.levels.WARN)
         return
     end
-    toggle()
+    plugin.test_output()
 end, opts({ desc = 'Test: toggle output (go, maven, angular)' }))
