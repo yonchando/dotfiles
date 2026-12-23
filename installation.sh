@@ -85,6 +85,32 @@ install_exa() {
     exa --version
 }
 
+install_tree_sitter() {
+    # cargo may not be on PATH yet when this runs without install_rust
+    [[ -f "$HOME/.cargo/env" ]] && . "$HOME/.cargo/env"
+    if ! command -v cargo >/dev/null 2>&1; then
+        echo "Skip tree-sitter: cargo not found (run './setup.sh rust' first)" >&2
+        return
+    fi
+
+    # Check the cargo path: an npm copy may also be on PATH
+    if [[ ! -x "$HOME/.cargo/bin/tree-sitter" ]]; then
+        # bindgen (build dependency) needs libclang
+        sudo apt install -y libclang-dev
+        cargo install --locked tree-sitter-cli
+    fi
+
+    # Older setups installed it with npm, which comes before ~/.cargo/bin in PATH
+    if [[ -s "$HOME/.nvm/nvm.sh" ]]; then
+        . "$HOME/.nvm/nvm.sh" || true
+    fi
+    if command -v npm >/dev/null 2>&1 && npm ls -g tree-sitter-cli >/dev/null 2>&1; then
+        npm uninstall -g tree-sitter-cli
+    fi
+
+    "$HOME/.cargo/bin/tree-sitter" --version
+}
+
 install_go() {
     local arch version current
 
@@ -249,11 +275,6 @@ install_node() {
     . "$NVM_DIR/nvm.sh"
     nvm install --lts
     node --version
-
-    if ! command -v tree-sitter >/dev/null 2>&1; then
-        npm install -g tree-sitter-cli
-    fi
-    tree-sitter --version
 }
 
 install_neovim() {
@@ -341,6 +362,7 @@ STEPS=(
     python:install_python
     rust:install_rust
     exa:install_exa
+    tree_sitter:install_tree_sitter
     go:install_go
     java:install_java
     maven:install_maven

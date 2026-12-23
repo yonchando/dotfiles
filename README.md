@@ -26,8 +26,9 @@ The repo must live at `~/dotfiles`; the scripts and `.zshrc` reference that path
 | zsh as the login shell | `chsh` |
 | Rust | rustup |
 | exa | `cargo install` |
+| tree-sitter-cli | `cargo install` (plus `libclang-dev` from apt) |
 | Go | official tarball into `/usr/local/go` |
-| Node (LTS) + tree-sitter-cli | nvm, then `npm install -g` |
+| Node (LTS) | nvm |
 | Neovim | built from the `stable` tag in `~/.local/src/neovim`, installed as a `.deb` |
 | tmux plugin manager (TPM) | git clone into `~/.tmux/plugins/tpm` |
 
