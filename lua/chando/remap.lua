@@ -93,14 +93,23 @@ for key, cmd in pairs(qflistMap) do
     end)
 end
 
-local test_cmds = { java = 'MavenTest', typescript = 'NgTest' }
+-- Project markers; within one folder the first match wins
+local test_markers = { 'angular.json', 'pom.xml', 'go.mod' }
+local test_cmds = { ['angular.json'] = 'NgTest', ['pom.xml'] = 'MavenTest' }
 
 -- Go calls go.nvim (require('golang')) directly
 local go_tests = { ['-n'] = 'test_nearest', ['-f'] = 'test_file', ['-L'] = 'test_last', [''] = 'test_list' }
 
--- Run test by filetype; arg is passed to the runner (e.g. '-n' for nearest, '-L' for last)
+-- Run test by the project of the cwd (nearest marker, upward); arg is passed to the runner (e.g. '-n' for nearest, '-L' for last)
 local function run_test(arg)
-    if vim.bo.filetype == 'go' then
+    local cwd = vim.fn.getcwd()
+    local found = vim.fs.find(test_markers, { path = cwd, upward = true, type = 'file' })[1]
+    if not found then
+        vim.notify('No test runner: no ' .. table.concat(test_markers, ' / ') .. ' in ' .. cwd, vim.log.levels.WARN)
+        return
+    end
+    local marker = vim.fs.basename(found)
+    if marker == 'go.mod' then
         local ok, go = pcall(require, 'golang')
         if not ok then
             vim.notify('go.nvim (golang) not available', vim.log.levels.WARN)
@@ -108,11 +117,7 @@ local function run_test(arg)
         end
         return go[go_tests[arg or '']]()
     end
-    local cmd = test_cmds[vim.bo.filetype]
-    if not cmd then
-        vim.notify('No test runner for filetype: ' .. vim.bo.filetype, vim.log.levels.WARN)
-        return
-    end
+    local cmd = test_cmds[marker]
     if vim.fn.exists(':' .. cmd) ~= 2 then
         vim.notify(cmd .. ' command not available', vim.log.levels.WARN)
         return
