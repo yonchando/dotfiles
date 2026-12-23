@@ -1,12 +1,12 @@
 Personal dotfiles for Ubuntu on WSL2: `zsh`, `tmux`, `.ideavimrc` and `.vimrc`.
 
-> This is the `wsl_linux` branch. The full Arch Linux / Hyprland desktop setup lives on `main`.
+> The full Arch Linux / Hyprland desktop setup lives on the `arch_linux` branch.
 
 ### Setup
 
 ```bash
 sudo apt update && sudo apt install -y git
-git clone -b wsl_linux https://github.com/yonchando/dotfiles.git ~/dotfiles && cd ~/dotfiles
+git clone https://github.com/yonchando/dotfiles.git ~/dotfiles && cd ~/dotfiles
 ./setup.sh
 ```
 

@@ -8,10 +8,10 @@ Personal dotfiles, expected to be cloned at `~/dotfiles` (scripts hardcode `$HOM
 
 ## Branches
 
-- `main` — full Arch Linux / Hyprland desktop setup (hypr Lua modules, waybar, rofi, swaync, kitty, ghostty, nvim, keyd, PowerShell profiles).
-- `wsl_linux` — slimmed-down Ubuntu/Debian (apt-based, used under WSL2) setup. Desktop/Wayland configs and nvim are removed here; only shell, tmux, and editor rc files remain.
+- `arch_linux` — full Arch Linux / Hyprland desktop setup (hypr Lua modules, waybar, rofi, swaync, kitty, ghostty, nvim, keyd, PowerShell profiles).
+- `main` — slimmed-down Ubuntu/Debian (apt-based, used under WSL2) setup. Desktop/Wayland configs and nvim are removed here; only shell, tmux, and editor rc files remain.
 
-Check which branch you're on before editing: a config that exists on `main` may be intentionally absent on `wsl_linux`.
+Check which branch you're on before editing: a config that exists on `arch_linux` may be intentionally absent on `main`.
 
 ## Setup commands
 
