@@ -13,6 +13,8 @@ Personal dotfiles, expected to be cloned at `~/dotfiles` (scripts hardcode `$HOM
 
 Check which branch you're on before editing: a config that exists on `arch_linux` may be intentionally absent on `main`.
 
+Don't create a new branch for changes: commit directly on the checked-out branch (`main` or `arch_linux`).
+
 ## Setup commands
 
 ```bash
