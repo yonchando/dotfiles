@@ -100,10 +100,15 @@ install_tree_sitter() {
         cargo install --locked tree-sitter-cli
     fi
 
-    # Older setups installed it with npm, which comes before ~/.cargo/bin in PATH
-    if [[ -s "$HOME/.nvm/nvm.sh" ]]; then
-        . "$HOME/.nvm/nvm.sh" || true
-    fi
+    # Older setups installed it with npm, which comes before ~/.cargo/bin in PATH.
+    # Each nvm node version has its own global packages, so clean all of them.
+    local pkg prefix
+    for pkg in "$HOME"/.nvm/versions/node/*/lib/node_modules/tree-sitter-cli; do
+        [[ -d "$pkg" ]] || continue
+        prefix="${pkg%/lib/node_modules/tree-sitter-cli}"
+        PATH="$prefix/bin:$PATH" npm uninstall -g --prefix "$prefix" tree-sitter-cli
+    done
+    # npm installed outside nvm
     if command -v npm >/dev/null 2>&1 && npm ls -g tree-sitter-cli >/dev/null 2>&1; then
         npm uninstall -g tree-sitter-cli
     fi
