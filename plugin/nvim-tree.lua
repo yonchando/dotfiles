@@ -1,6 +1,7 @@
 local api = require('nvim-tree.api')
 
 local nvim_tree = require('nvim-tree')
+local photo_viewer = require('photo_viewer')
 
 -- Open node; when closing an open directory, collapse all its descendants too,
 -- so re-expanding it later shows children collapsed.
@@ -8,6 +9,8 @@ local function open_or_collapse()
     local node = api.tree.get_node_under_cursor()
     if node and node.type == 'directory' and node.open then
         api.node.collapse(node)
+    elseif node and node.type ~= 'directory' and photo_viewer.can_open(node.absolute_path) then
+        photo_viewer.open(node.absolute_path)
     else
         api.node.open.edit()
     end
