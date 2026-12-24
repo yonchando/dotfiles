@@ -48,3 +48,6 @@ alias dcls='docker ps -a --format "table {{.Image}}\t{{.Names}}\t{{.Status}}"'
 alias npms="npm run start"
 alias npmd="npm run dev"
 alias npmi="npm install"
+
+# angular
+alias ngs="ng serve"
