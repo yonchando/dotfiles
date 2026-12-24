@@ -131,6 +131,7 @@ nvim_tree.setup({
         end, o('Live grep on current directory'))
 
         vim.keymap.set('n', 'a', create_relative, o('nvim-tree: Create (relative ./)'))
+        vim.keymap.set({ 'n', 'x' }, 'd', api.fs.trash, o('nvim-tree: Trash'))
         vim.keymap.set('n', 'j', 'jzz', o('nvim-tree: Down (centered)'))
         vim.keymap.set('n', 'k', 'kzz', o('nvim-tree: Up (centered)'))
 

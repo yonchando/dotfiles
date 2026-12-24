@@ -1,5 +1,10 @@
 -- mason
 require("mason").setup({
+    -- first match wins: our registry pins jdtls
+    registries = {
+        "lua:chando.mason-registry",
+        "github:mason-org/mason-registry",
+    },
     ui = {
         icons = {
             package_installed = "✓",
