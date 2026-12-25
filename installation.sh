@@ -161,7 +161,7 @@ set_local_zsh() {
 
 # JAVA_VERSION: OpenJDK major version from apt (e.g. 21, 25)
 install_java() {
-    local version="${JAVA_VERSION:-21}" java_home
+    local version="${JAVA_VERSION:-25}" java_home
     if ! apt-cache show "openjdk-${version}-jdk" >/dev/null 2>&1; then
         echo "openjdk-${version}-jdk is not available in apt" >&2
         return 1
@@ -182,9 +182,9 @@ install_java() {
     /usr/lib/jvm/default/bin/java -version
 }
 
-# MAVEN_VERSION: Apache Maven release (e.g. 3.10.0), extracted into /opt
+# MAVEN_VERSION: Apache Maven release (e.g. 3.10.3), extracted into /opt
 install_maven() {
-    local version="${MAVEN_VERSION:-3.10.0}"
+    local version="${MAVEN_VERSION:-3.10.3}"
     local name="apache-maven-${version}"
     local tarball="${name}-bin.tar.gz"
     local path="maven/maven-${version%%.*}/${version}/binaries/${tarball}"
