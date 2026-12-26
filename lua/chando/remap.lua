@@ -94,11 +94,12 @@ for key, cmd in pairs(qflistMap) do
 end
 
 -- Project markers; within one folder the first match wins
-local test_markers = { 'angular.json', 'pom.xml', 'go.mod' }
+local test_markers = { 'angular.json', 'pom.xml', 'go.mod', 'artisan' }
 local test_cmds = { ['angular.json'] = 'NgTest', ['pom.xml'] = 'MavenTest' }
 
--- Go calls go.nvim (require('golang')) directly
-local go_tests = { ['-n'] = 'test_nearest', ['-f'] = 'test_file', ['-L'] = 'test_last', [''] = 'test_list' }
+-- Go and Laravel call their plugin (go.nvim, artisan.nvim) directly
+local test_modules = { ['go.mod'] = 'golang', ['artisan'] = 'artisan' }
+local test_functions = { ['-n'] = 'test_nearest', ['-f'] = 'test_file', ['-L'] = 'test_last', [''] = 'test_list' }
 
 -- Marker of the cwd's project (nearest one, searching upward); warns and returns nil when there is none
 local function project_marker()
@@ -117,13 +118,13 @@ local function run_test(arg)
     if not marker then
         return
     end
-    if marker == 'go.mod' then
-        local ok, go = pcall(require, 'golang')
+    if test_modules[marker] then
+        local ok, plugin = pcall(require, test_modules[marker])
         if not ok then
-            vim.notify('go.nvim (golang) not available', vim.log.levels.WARN)
+            vim.notify(test_modules[marker] .. ' plugin not available', vim.log.levels.WARN)
             return
         end
-        return go[go_tests[arg or '']]()
+        return plugin[test_functions[arg or '']]()
     end
     local cmd = test_cmds[marker]
     if vim.fn.exists(':' .. cmd) ~= 2 then
@@ -135,7 +136,7 @@ end
 
 vim.keymap.set('n', '<leader>rr', function()
     run_test()
-end, opts({ desc = 'Test: pick / run (MavenTest, NgTest, go.nvim)' }))
+end, opts({ desc = 'Test: pick / run (MavenTest, NgTest, go.nvim, artisan.nvim)' }))
 
 vim.keymap.set('n', '<leader>rc', function()
     run_test('-n')
@@ -150,12 +151,14 @@ vim.keymap.set('n', '<leader>re', function()
 end, opts({ desc = 'Test: re-run last' }))
 
 -- Project marker -> plugin module whose test output <A-4> toggles
-local output_modules = { ['angular.json'] = 'angular', ['pom.xml'] = 'maven', ['go.mod'] = 'golang' }
+local output_modules =
+    { ['angular.json'] = 'angular', ['pom.xml'] = 'maven', ['go.mod'] = 'golang', ['artisan'] = 'artisan' }
 
 vim.keymap.set('n', '<A-4>', function()
     -- Inside an output window: toggle (close) that one, whatever the cwd is
     local module = (vim.b.golang_cmd and 'golang')
         or (vim.b.angular_cmd and 'angular')
+        or (vim.b.artisan_root and 'artisan')
         or (vim.bo.filetype == 'maven_console' and 'maven')
     if not module then
         local marker = project_marker()
@@ -170,4 +173,4 @@ vim.keymap.set('n', '<A-4>', function()
         return
     end
     plugin.test_output()
-end, opts({ desc = 'Test: toggle output (go, maven, angular)' }))
+end, opts({ desc = 'Test: toggle output (go, maven, angular, laravel)' }))

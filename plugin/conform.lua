@@ -1,4 +1,5 @@
 local conform = require("conform")
+local util = require("conform.util")
 
 conform.setup({
     formatters_by_ft = {
@@ -15,6 +16,12 @@ conform.setup({
         html = { "prettierd", "prettier", stop_after_first = true },
         go = { "gofmt" },
         java = { "palantir-java-format" },
+        -- projects without vendor/bin/pint fall back to intelephense
+        php = { "pint" },
+    },
+    formatters = {
+        -- pint reads pint.json from its cwd
+        pint = { cwd = util.root_file({ "composer.json" }) },
     },
     format_on_save = {
         timeout_ms = 50000,
@@ -28,7 +35,7 @@ end
 
 vim.keymap.set("n", "<leader>fc", function()
     local bufnr = vim.api.nvim_get_current_buf()
-    local formatters = { "prettierd", "prettier" }
+    local formatters = vim.bo.filetype == "php" and { "pint" } or { "prettierd", "prettier" }
 
     -- "available" only means installed, so fall through on errors (e.g. no parser for the filetype)
     local function try(index)
@@ -49,4 +56,4 @@ vim.keymap.set("n", "<leader>fc", function()
     end
 
     try(1)
-end, opts({ desc = "Format with prettier, fallback to LSP" }))
+end, opts({ desc = "Format with prettier (php: pint), fallback to LSP" }))
