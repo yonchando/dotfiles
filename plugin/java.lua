@@ -421,6 +421,36 @@ local optional = {
     java_debug_adapter = mason .. '/java-debug-adapter/extension',
 }
 
+-- Newer vscode-spring-boot-tools ship a runnable jar + lib/ instead of the exploded
+-- BOOT-INF/ layout the pinned spring-boot.nvim expects, and nvim-java has no option to
+-- pass a custom command, so inject it into spring_boot.setup().
+local spring_boot_jar = vim.fn.glob(optional.spring_boot_tools .. '/language-server/*-exec.jar', true, true)[1]
+if spring_boot_jar then
+    local spring_boot = require('spring_boot')
+    local spring_boot_setup = spring_boot.setup
+
+    spring_boot.setup = function(opts)
+        return spring_boot_setup(vim.tbl_deep_extend('keep', opts or {}, {
+            server = {
+                cmd = {
+                    paths.jdk .. '/bin/java',
+                    '-XX:TieredStopAtLevel=1',
+                    '-Xmx1G',
+                    '-XX:+UseZGC',
+                    '-Dsts.lsp.client=vscode',
+                    '-Dsts.log.file=/dev/null',
+                    -- keep logs off stdout, which carries the LSP protocol
+                    '-Dspring.profiles.active=file-logging',
+                    '-Dlogging.file.name=/dev/null',
+                    '-Dlogging.level.root=warn',
+                    '-jar',
+                    spring_boot_jar,
+                },
+            },
+        }))
+    end
+end
+
 require('java').setup({
     jdtls = {
         path = paths.jdtls,
@@ -448,3 +478,29 @@ require('java').setup({
         auto_install = false,
     },
 })
+
+-- jdtls asks for classpath listening as soon as it is ready, often before spring-boot has
+-- initialized. The plugin then reports "Client not found: spring-boot" and never retries,
+-- so wait for the client to attach. Must run after setup(), which registers the original.
+if package.loaded['spring_boot.launch'] then
+    vim.lsp.commands['vscode-spring-boot.ls.start'] = function()
+        local launch = require('spring_boot.launch')
+
+        if next(vim.lsp.get_clients({ name = 'spring-boot' })) then
+            launch.enable_classpath_listening()
+            return {}
+        end
+
+        vim.api.nvim_create_autocmd('LspAttach', {
+            group = vim.api.nvim_create_augroup('spring_boot_classpath', { clear = true }),
+            callback = function(args)
+                local client = vim.lsp.get_client_by_id(args.data.client_id)
+                if client and client.name == 'spring-boot' then
+                    launch.enable_classpath_listening()
+                    return true
+                end
+            end,
+        })
+        return {}
+    end
+end
