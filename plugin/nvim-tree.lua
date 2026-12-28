@@ -2,6 +2,7 @@ local api = require('nvim-tree.api')
 
 local nvim_tree = require('nvim-tree')
 local photo_viewer = require('photo_viewer')
+local trash_undo = require('trash_undo')
 
 -- Open node; when closing an open directory, collapse all its descendants too,
 -- so re-expanding it later shows children collapsed.
@@ -83,6 +84,8 @@ local function cd_up()
     -- vim.notify("cwd: " .. vim.fn.fnamemodify(parent, ":~"), vim.log.levels.INFO)
 end
 
+trash_undo.setup()
+
 nvim_tree.setup({
     disable_netrw = true,
     view = {
@@ -134,7 +137,11 @@ nvim_tree.setup({
         end, o('Live grep on current directory'))
 
         vim.keymap.set('n', 'a', create_relative, o('nvim-tree: Create (relative ./)'))
-        vim.keymap.set({ 'n', 'x' }, 'd', api.fs.trash, o('nvim-tree: Trash'))
+        local trash = trash_undo.track(api.fs.trash)
+        vim.keymap.set({ 'n', 'x' }, 'd', trash, o('nvim-tree: Trash'))
+        vim.keymap.set({ 'n', 'x' }, 'D', trash, o('nvim-tree: Trash'))
+        vim.keymap.set('n', 'bt', trash_undo.track(api.marks.bulk.trash), o('nvim-tree: Trash Bookmarked'))
+        vim.keymap.set('n', '<A-z>', trash_undo.restore, o('nvim-tree: Restore last trash'))
         vim.keymap.set('n', 'j', 'jzz', o('nvim-tree: Down (centered)'))
         vim.keymap.set('n', 'k', 'kzz', o('nvim-tree: Up (centered)'))
 
