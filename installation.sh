@@ -166,7 +166,8 @@ install_java() {
         echo "openjdk-${version}-jdk is not available in apt" >&2
         return 1
     fi
-    sudo apt install -y "openjdk-${version}-jdk"
+    # -source provides lib/src.zip, so editors can jump into JDK classes
+    sudo apt install -y "openjdk-${version}-jdk" "openjdk-${version}-source"
 
     java_home="/usr/lib/jvm/java-${version}-openjdk-$(dpkg --print-architecture)"
 
