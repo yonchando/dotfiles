@@ -7,7 +7,6 @@
 // custom settings, run `zed: open default settings` from the
 // command palette (cmd-shift-p / ctrl-shift-p)
 {
-  "format_on_save": "on",
   "project_panel": {
     "dock": "left",
   },
@@ -25,10 +24,12 @@
   "git_panel": {
     "dock": "left",
   },
+  "format_on_save": "on",
+  "vim_mode": true,
   "relative_line_numbers": "enabled",
   "vertical_scroll_margin": 8,
   "vim": {
-    "use_system_clipboard": "on_yank",
+    "use_system_clipboard": "never",
     "toggle_relative_line_numbers": true,
     "use_smartcase_find": true,
     "highlight_on_yank_duration": 200,
@@ -38,7 +39,6 @@
     "metrics": false,
     "anthropic_retention": false,
   },
-  "vim_mode": true,
   "agent_servers": {
     "claude-acp": {
       "type": "registry",
