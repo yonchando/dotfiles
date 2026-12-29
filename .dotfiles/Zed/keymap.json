@@ -7,6 +7,13 @@
 // from the command palette.
 [
   {
+    "context": "Editor",
+    "bindings": {
+      "ctrl-shift-c": "editor::Copy",
+      "ctrl-shift-v": "editor::Paste",
+    }
+  },
+  {
     // Your "map" keys (normal + visual)
     "context": "VimControl && !menu",
     "bindings": {
@@ -66,3 +73,4 @@
     },
   },
 ]
+
