@@ -72,5 +72,10 @@
       "ctrl-l": "workspace::ActivatePaneRight",
     },
   },
+  {
+    "bindings": {
+      "alt-1": "project_panel::Toggle"
+    }
+  }
 ]
 
