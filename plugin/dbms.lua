@@ -9,3 +9,7 @@ dbms.setup({
         on_save = true,
     },
 })
+
+vim.keymap.set('n', '<A-2>', function()
+    vim.cmd('Dbms')
+end)
