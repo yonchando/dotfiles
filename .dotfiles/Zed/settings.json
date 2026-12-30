@@ -7,54 +7,55 @@
 // custom settings, run `zed: open default settings` from the
 // command palette (cmd-shift-p / ctrl-shift-p)
 {
-  "project_panel": {
-    "dock": "left",
-  },
-  "outline_panel": {
-    "dock": "left",
-  },
-  "collaboration_panel": {
-    "dock": "left",
-  },
-  "agent": {
-    "dock": "right",
-    "favorite_models": [],
-    "model_parameters": [],
-  },
-  "git_panel": {
-    "dock": "left",
-  },
-  "format_on_save": "on",
-  "vim_mode": true,
-  "relative_line_numbers": "enabled",
-  "vertical_scroll_margin": 8,
-  "vim": {
-    "use_system_clipboard": "never",
-    "toggle_relative_line_numbers": true,
-    "use_smartcase_find": true,
-    "highlight_on_yank_duration": 200,
-  },
-  "telemetry": {
-    "diagnostics": true,
-    "metrics": false,
-    "anthropic_retention": false,
-  },
-  "agent_servers": {
-    "claude-acp": {
-      "type": "registry",
+    "project_panel": {
+        "dock": "left"
     },
-  },
-  "icon_theme": {
-    "mode": "dark",
-    "light": "Zed (Default)",
-    "dark": "Zed (Default)",
-  },
-  "base_keymap": "Zed",
-  "ui_font_size": 16,
-  "buffer_font_size": 15,
-  "theme": {
-    "mode": "dark",
-    "light": "One Light",
-    "dark": "One Dark",
-  },
+    "outline_panel": {
+        "dock": "left"
+    },
+    "collaboration_panel": {
+        "dock": "left"
+    },
+    "agent": {
+        "dock": "right",
+        "favorite_models": [],
+        "model_parameters": []
+    },
+    "git_panel": {
+        "dock": "left"
+    },
+    "tab_size": 4,
+    "format_on_save": "on",
+    "vim_mode": true,
+    "relative_line_numbers": "enabled",
+    "vertical_scroll_margin": 8,
+    "vim": {
+        "use_system_clipboard": "never",
+        "toggle_relative_line_numbers": true,
+        "use_smartcase_find": true,
+        "highlight_on_yank_duration": 200
+    },
+    "telemetry": {
+        "diagnostics": true,
+        "metrics": false,
+        "anthropic_retention": false
+    },
+    "agent_servers": {
+        "claude-acp": {
+            "type": "registry"
+        }
+    },
+    "icon_theme": {
+        "mode": "dark",
+        "light": "Zed (Default)",
+        "dark": "Zed (Default)"
+    },
+    "base_keymap": "Zed",
+    "ui_font_size": 16,
+    "buffer_font_size": 15,
+    "theme": {
+        "mode": "dark",
+        "light": "One Light",
+        "dark": "One Dark"
+    }
 }
