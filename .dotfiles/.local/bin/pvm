@@ -32,6 +32,11 @@ Usage: pvm <command>
                install <ver> (e.g. 8.4) with fpm and the Laravel extensions,
                plus composer if missing; keeps the current default php
   use <ver>    make <ver> (e.g. 8.4) the default php
+  ini [cli|fpm]
+               edit the current version's php.ini in \$EDITOR (default: vim):
+               cli (default) or fpm (nginx sites; restarts php-fpm if changed)
+  mods <name>  edit the current version's mods-available/<name>.ini in \$EDITOR;
+               a missing one is created when you save
   generate [--php <ver>] [--root <dir>]
                serve every project under the PROJECT_PATH roots with nginx
                as <dir>.$TLD
@@ -166,6 +171,75 @@ install_version() {
     fi
 
     install_composer
+}
+
+# --------------------------------------------------------------- ini, mods
+
+# Edit the current version's php.ini; sudo -e runs the editor as $USER
+ini() { # ini [cli|fpm]
+    local sapi="${1:-cli}" ver file before
+    if [[ "$sapi" != cli && "$sapi" != fpm ]]; then
+        echo "Unknown argument: $sapi" >&2
+        usage >&2
+        return 1
+    fi
+    ver="$(current || true)"
+    if [[ -z "$ver" ]]; then
+        echo "No default PHP version (see 'pvm list')" >&2
+        return 1
+    fi
+    file="/etc/php/$ver/$sapi/php.ini"
+    if [[ ! -f "$file" ]]; then
+        echo "$file not found (is php${ver}-${sapi} installed?)" >&2
+        return 1
+    fi
+    before="$(cksum <"$file")"
+    SUDO_EDITOR="${EDITOR:-vim}" sudo -e "$file"
+    if [[ "$sapi" == fpm && "$(cksum <"$file")" != "$before" ]]; then
+        svc restart "php$ver-fpm"
+        echo "restarted php$ver-fpm"
+    fi
+}
+
+# Edit mods-available/<name>.ini. For a missing file sudo -e opens an empty
+# temporary buffer and only creates the file if something was saved
+mods() { # mods <name>
+    local name="${1:-}" ver dir file before="" link
+    name="${name%.ini}"
+    if [[ ! "$name" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]*$ ]]; then
+        echo "mods needs a module name, e.g. pvm mods xdebug" >&2
+        return 1
+    fi
+    ver="$(current || true)"
+    if [[ -z "$ver" ]]; then
+        echo "No default PHP version (see 'pvm list')" >&2
+        return 1
+    fi
+    dir="/etc/php/$ver/mods-available"
+    if [[ ! -d "$dir" ]]; then
+        echo "$dir not found" >&2
+        return 1
+    fi
+    file="$dir/$name.ini"
+    [[ ! -f "$file" ]] || before="$(cksum <"$file")"
+    SUDO_EDITOR="${EDITOR:-vim}" sudo -e "$file"
+    if [[ ! -f "$file" ]]; then
+        echo "Nothing saved, $file not created"
+        return 0
+    fi
+    [[ "$(cksum <"$file")" != "$before" ]] || return 0
+    if [[ -z "$before" ]]; then
+        echo "Created $file (enable it with: sudo phpenmod -v $ver $name)"
+        return 0
+    fi
+    # Only matters to the nginx sites if the module is enabled for fpm
+    for link in "/etc/php/$ver/fpm/conf.d/"[0-9]*-"$name.ini"; do
+        if [[ -e "$link" ]]; then
+            svc restart "php$ver-fpm"
+            echo "restarted php$ver-fpm"
+            break
+        fi
+    done
 }
 
 # ---------------------------------------------------------------- generate
@@ -653,6 +727,8 @@ case "${1:-}" in
     current)  current ;;
     install)  shift; install_version "$@" ;;
     use)      shift; use "$@" ;;
+    ini)      shift; ini "$@" ;;
+    mods)     shift; mods "$@" ;;
     generate|gen) shift; generate "$@" ;;
     -h|--help|"") usage ;;
     *) echo "Unknown command: $1" >&2; usage >&2; exit 1 ;;
