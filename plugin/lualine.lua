@@ -1,5 +1,4 @@
-local lualine = require("lualine")
-
+local lualine = require('lualine')
 
 lualine.setup({
     options = {
@@ -13,7 +12,7 @@ lualine.setup({
             statusline = 1000,
             tabline = 1000,
             winbar = 1000,
-        }
+        },
     },
     sections = {
         lualine_a = { 'mode' },
@@ -23,15 +22,23 @@ lualine.setup({
                 'filename',
                 path = 1,
                 file_status = false,
-            }
+            },
         },
         lualine_x = {
+            {
+                function()
+                    return math.abs(vim.fn.line('v') - vim.fn.line('.')) + 1 .. ' lines'
+                end,
+                cond = function()
+                    return vim.fn.mode() == 'V'
+                end,
+            },
             'encoding',
             'fileformat',
-            { 'filetype', colored = false, icon_only = false }
+            { 'filetype', colored = false, icon_only = false },
         },
         lualine_y = { 'progress' },
-        lualine_z = { 'location' }
+        lualine_z = { 'location' },
     },
     inactive_sections = {
         lualine_c = { 'filename' },
