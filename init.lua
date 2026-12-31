@@ -48,8 +48,9 @@ vim.pack.add({
     'https://github.com/brenton-leighton/multiple-cursors.nvim',
     'https://github.com/windwp/nvim-autopairs',
     'https://github.com/mbbill/undotree',
-    'https://github.com/tpope/vim-dadbod',
     'https://github.com/MeanderingProgrammer/render-markdown.nvim',
+    'https://github.com/tpope/vim-dadbod',
+    'https://github.com/kristijanhusak/vim-dadbod-completion',
 
     -- formatting
     'https://github.com/stevearc/conform.nvim.git',

@@ -104,3 +104,5 @@ for _, value in pairs(keys) do
     local mode = value.mode or { 'n', 'x' }
     vim.keymap.set(mode, value.keymap, value.cmd, { desc = value.desc })
 end
+
+vim.keymap.set('v', '<A-J>', 'J', { noremap = true, desc = 'Join line' })
