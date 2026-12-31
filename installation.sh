@@ -12,7 +12,7 @@ install_packages() {
 LOCAL_ZSH="$HOME/dotfiles/.dotfiles/.local.zsh"
 
 # Config variables in .local.zsh that install steps read
-LOCAL_ZSH_VARS=(WORKING_DIR PHP_VERSIONS NVIM_PLUGINS PROJECT_PATH)
+LOCAL_ZSH_VARS=(WORKING_DIR NVIM_PLUGINS PROJECT_PATH)
 
 # Append 'export <NAME>=""' to .local.zsh if it isn't there (never overwrites)
 ensure_local_zsh_var() {
@@ -209,64 +209,6 @@ install_nginx() {
     nginx -v
 }
 
-# PHP_VERSIONS in .local.zsh (e.g. "8.4 8.3"): installed side by side from the
-# ondrej/php PPA; the first one becomes the default php (via pvm)
-install_php() {
-    local versions v first="" pkg
-    local -a pkgs
-
-    versions="$(read_local_zsh_var PHP_VERSIONS)"
-    if [[ -z "$versions" ]]; then
-        warn_empty_var PHP_VERSIONS php
-        return
-    fi
-
-    if ! compgen -G "/etc/apt/sources.list.d/*ondrej*" >/dev/null; then
-        sudo apt install -y software-properties-common
-        sudo add-apt-repository -y ppa:ondrej/php
-        sudo apt update
-    fi
-
-    for v in $versions; do
-        if ! apt-cache show "php${v}-cli" >/dev/null 2>&1; then
-            echo "Warning: php${v}-cli is not available in apt, skipping PHP ${v}" >&2
-            continue
-        fi
-        pkgs=()
-        for pkg in cli fpm common mbstring xml curl zip mysql pgsql sqlite3 bcmath intl gd redis; do
-            pkgs+=("php${v}-${pkg}")
-        done
-        sudo apt install -y "${pkgs[@]}"
-        [[ -z "$first" ]] && first="$v"
-    done
-
-    if [[ -z "$first" ]]; then
-        echo "No PHP version from PHP_VERSIONS could be installed" >&2
-        return 1
-    fi
-
-    "$HOME/dotfiles/.dotfiles/.local/bin/pvm" use "$first"
-
-    if [[ ! -x "$HOME/.local/bin/composer" ]]; then
-        local tmp expected actual
-        tmp="$(mktemp -d)"
-        curl -fsSL https://getcomposer.org/installer -o "$tmp/composer-setup.php"
-        expected="$(curl -fsSL https://composer.github.io/installer.sig)"
-        actual="$(sha384sum "$tmp/composer-setup.php" | awk '{print $1}')"
-        if [[ "$expected" != "$actual" ]]; then
-            echo "Composer installer checksum mismatch" >&2
-            rm -rf "$tmp"
-            return 1
-        fi
-        mkdir -p "$HOME/.local/bin"
-        php "$tmp/composer-setup.php" --quiet --install-dir="$HOME/.local/bin" --filename=composer
-        rm -rf "$tmp"
-    fi
-
-    php -v | head -n1
-    "$HOME/.local/bin/composer" --version
-}
-
 install_node() {
     export NVM_DIR="$HOME/.nvm"
 
@@ -373,7 +315,6 @@ STEPS=(
     java:install_java
     maven:install_maven
     nginx:install_nginx
-    php:install_php
     node:install_node
     neovim:install_neovim
     nvim_plugin:install_nvim_plugin

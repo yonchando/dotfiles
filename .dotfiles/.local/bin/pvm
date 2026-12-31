@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
-# pvm: switch the default php between versions installed side by side
-# (ondrej/php PPA) using update-alternatives, and serve projects through
+# pvm: install PHP versions side by side (apt, packages.sury.org), switch the
+# default php with update-alternatives, and serve projects through
 # nginx as <dir>.test (Valet-style: one site per project, php-fpm as $USER)
 set -euo pipefail
 
 # Alternatives switched together with php
 NAMES=(php phar phar.phar php-config phpize)
+
+# php<ver>-<pkg> packages that 'pvm install' installs (Laravel extensions)
+PHP_PKGS=(cli fpm common mbstring xml curl zip mysql pgsql sqlite3 bcmath intl gd redis)
+PHP_SOURCES=/etc/apt/sources.list.d/php.sources
 
 NGINX_DIR=/etc/nginx
 WIN_SYS32=/mnt/c/Windows/System32
@@ -24,6 +28,9 @@ usage() {
 Usage: pvm <command>
   list         installed PHP versions (* = current)
   current      current default PHP version
+  install <ver>
+               install <ver> (e.g. 8.4) with fpm and the Laravel extensions,
+               plus composer if missing; keeps the current default php
   use <ver>    make <ver> (e.g. 8.4) the default php
   generate [--php <ver>] [--root <dir>]
                serve every project under the PROJECT_PATH roots with nginx
@@ -87,6 +94,78 @@ use() {
         fi
     done
     php -v | head -n1
+}
+
+# ----------------------------------------------------------------- install
+
+apt_has_php() { apt-cache show "php$1-cli" >/dev/null 2>&1; }
+
+# Add the DEB.SURY.ORG PHP repository, with the same steps as
+# https://packages.sury.org/php/README.txt
+ensure_php_repo() {
+    local tmp codename
+    [[ -f "$PHP_SOURCES" ]] && return 0
+
+    codename="$(. /etc/os-release && echo "$VERSION_CODENAME")"
+    sudo apt update
+    sudo apt install -y ca-certificates curl
+    tmp="$(mktemp -d)"
+    curl -fsSL https://packages.sury.org/debsuryorg-archive-keyring.deb -o "$tmp/keyring.deb"
+    sudo dpkg -i "$tmp/keyring.deb"
+    rm -rf "$tmp"
+    sudo tee "$PHP_SOURCES" >/dev/null <<EOF
+Types: deb
+URIs: https://packages.sury.org/php/
+Suites: ${codename}
+Components: main
+Signed-By: /usr/share/keyrings/debsuryorg-archive-keyring.gpg
+EOF
+}
+
+install_composer() {
+    local bin="$HOME/.local/bin/composer" tmp expected actual
+    [[ -x "$bin" ]] && return 0
+
+    tmp="$(mktemp -d)"
+    curl -fsSL https://getcomposer.org/installer -o "$tmp/composer-setup.php"
+    expected="$(curl -fsSL https://composer.github.io/installer.sig)"
+    actual="$(sha384sum "$tmp/composer-setup.php" | awk '{print $1}')"
+    if [[ "$expected" != "$actual" ]]; then
+        echo "Composer installer checksum mismatch" >&2
+        rm -rf "$tmp"
+        return 1
+    fi
+    mkdir -p "$HOME/.local/bin"
+    php "$tmp/composer-setup.php" --quiet --install-dir="$HOME/.local/bin" --filename=composer
+    rm -rf "$tmp"
+    "$bin" --version
+}
+
+install_version() {
+    local ver="${1:-}" prev available
+    if (( $# != 1 )) || [[ ! "$ver" =~ ^[0-9]+\.[0-9]+$ ]]; then
+        usage >&2
+        return 1
+    fi
+    prev="$(current || true)"
+
+    ensure_php_repo
+    sudo apt update
+    if ! apt_has_php "$ver"; then
+        available="$(apt-cache pkgnames php | sed -nE 's/^php([0-9]+\.[0-9]+)-cli$/\1/p' | sort -V | paste -sd' ')"
+        echo "PHP ${ver} is not available in apt (available: ${available:-none})" >&2
+        return 1
+    fi
+
+    sudo apt install -y "${PHP_PKGS[@]/#/php${ver}-}"
+
+    # apt may switch the default to the new version: set it back
+    use "${prev:-$ver}"
+    if [[ -n "$prev" && "$prev" != "$ver" ]]; then
+        echo "PHP ${ver} installed; run 'pvm use ${ver}' to make it the default"
+    fi
+
+    install_composer
 }
 
 # ---------------------------------------------------------------- generate
@@ -572,6 +651,7 @@ generate() {
 case "${1:-}" in
     list|ls)  list ;;
     current)  current ;;
+    install)  shift; install_version "$@" ;;
     use)      shift; use "$@" ;;
     generate|gen) shift; generate "$@" ;;
     -h|--help|"") usage ;;
