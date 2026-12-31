@@ -1,108 +1,97 @@
--- multiple cursor
-local cursor = require('multiple-cursors')
-local autopairs = require('nvim-autopairs')
+vim.keymap.set('v', '<A-J>', 'J', { noremap = true, desc = 'Join line' })
 
-cursor.setup({
-    pre_hook = function()
-        autopairs.disable()
-    end,
-    post_hook = function()
-        autopairs.enable()
-    end,
-})
-
-local function remove_last_cursor()
-    local vcs = require('multiple-cursors.virtual_cursors')
-    if vcs.get_num_virtual_cursors() == 0 then
-        return
-    end
-
-    -- newest = highest seq; for seq ties (e.g. 0), the one added later in the list
-    local last, last_idx
-    vcs.visit_all_ignore_lock(function(vc, idx)
-        if not last or vc.seq > last.seq or (vc.seq == last.seq and idx > last_idx) then
-            last, last_idx = vc, idx
-        end
-    end)
-
-    local lnum, col, curswant = last.lnum, last.col, last.curswant
-    vcs.remove_by_pos(lnum, col)
-    -- step the real cursor back to where that cursor was added
-    vim.fn.cursor({ lnum, col, 0, curswant })
-
-    if vcs.get_num_virtual_cursors() == 0 then
-        require('multiple-cursors').deinit(true)
-    end
+-- multiple cursor (multicursor.nvim, on top of the native :h multicursor)
+local ok, mc = pcall(require, 'multicursor')
+if not ok then
+    return
 end
+
+mc.setup()
 
 local keys = {
     {
         keymap = '<C-n>',
+        mode = 'n',
         cmd = function()
-            vim.cmd('MultipleCursorsAddDown')
+            mc.add_vertical(1)
         end,
         desc = 'MultipleCursor: Add multiple cursor down',
     },
     {
         keymap = '<C-p>',
+        mode = 'n',
         cmd = function()
-            vim.cmd('MultipleCursorsAddUp')
+            mc.add_vertical(-1)
         end,
         desc = 'MultipleCursor: Add multiple cursor up',
     },
     {
+        keymap = '<C-n>',
+        mode = 'x',
+        cmd = 'Q',
+        desc = 'MultipleCursor: Add cursor on each selected line',
+    },
+    {
         keymap = '<A-j>',
         cmd = function()
-            vim.cmd('MultipleCursorsAddJumpNextMatch')
+            mc.match(1)
         end,
         desc = 'MultipleCursor: Select next match',
     },
     {
         keymap = '<A-k>',
         cmd = function()
-            vim.cmd('MultipleCursorsAddJumpPrevMatch')
+            mc.match(-1)
         end,
         desc = 'MultipleCursor: Select previous match',
     },
     {
         keymap = '<A-J>',
-        mode = { 'n' },
-        cmd = remove_last_cursor,
+        mode = 'n',
+        cmd = mc.remove_last,
         desc = 'MultipleCursor: Remove last added cursor',
     },
     {
         keymap = '<A-x>',
         cmd = function()
-            vim.cmd('MultipleCursorsJumpNextMatch')
+            mc.match(1, true)
         end,
-        desc = 'MultipleCursor: Skip current line',
+        desc = 'MultipleCursor: Skip current match',
     },
     {
         keymap = '<A-d>',
-        cmd = function()
-            vim.cmd('MultipleCursorsAddDelete')
-        end,
-        desc = 'MultipleCursor: Add or delete on locked cursor',
+        mode = 'n',
+        cmd = 'Q',
+        desc = 'MultipleCursor: Add or delete cursor here, motions only move the real cursor',
     },
     {
         keymap = '<leader>a',
-        cmd = function()
-            vim.cmd('MultipleCursorsAddMatches')
-        end,
-        desc = 'MultipleCursor: Select all match under cursor',
+        mode = 'x', -- normal mode is "swap next parameter", see plugin/treesitter.lua
+        cmd = mc.match_all,
+        desc = 'MultipleCursor: Select all match of selection',
     },
     {
         keymap = '<A-l>',
-        cmd = function()
-            vim.cmd('MultipleCursorsLock')
-        end,
-        desc = 'MultipleCursor: Lock cursors',
+        mode = 'n',
+        cmd = 'q=',
+        desc = 'MultipleCursor: Toggle whether motions move all cursors',
+    },
+    {
+        keymap = '<Esc>',
+        mode = 'n',
+        cmd = mc.clear,
+        desc = 'MultipleCursor: Remove all cursors',
     },
 }
 
-for _, value in pairs(keys) do
-    local mode = value.mode or { 'n', 'x' }
-    vim.keymap.set(mode, value.keymap, value.cmd, { desc = value.desc })
+for _, value in ipairs(keys) do
+    vim.keymap.set(value.mode or { 'n', 'x' }, value.keymap, value.cmd, { desc = value.desc })
 end
 
-vim.keymap.set('v', '<A-J>', 'J', { noremap = true, desc = 'Join line' })
+-- One line per cursor, extra cursors or lines are ignored; a single line goes to every cursor
+vim.keymap.set('n', 'p', function()
+    return mc.put(true)
+end, { expr = true, desc = 'Paste after (split over multiple cursors)' })
+vim.keymap.set('n', 'P', function()
+    return mc.put(false)
+end, { expr = true, desc = 'Paste before (split over multiple cursors)' })

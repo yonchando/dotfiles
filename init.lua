@@ -45,7 +45,6 @@ vim.pack.add({
 
     -- editor
     { src = 'https://github.com/kylechui/nvim-surround', version = vim.version.range('4.x') },
-    'https://github.com/brenton-leighton/multiple-cursors.nvim',
     'https://github.com/windwp/nvim-autopairs',
     'https://github.com/mbbill/undotree',
     'https://github.com/MeanderingProgrammer/render-markdown.nvim',
