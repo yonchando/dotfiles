@@ -1,0 +1,8 @@
+# Extra keys; everything else keeps Yazi's default.
+
+# tmux-dired: pick the folder under the cursor (same as l, then q).
+# On a file it picks the current folder. "o" still opens files.
+[[mgr.prepend_keymap]]
+on   = "<Enter>"
+run  = ["enter", "quit"]
+desc = "Use the hovered folder and quit"

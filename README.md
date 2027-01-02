@@ -31,6 +31,7 @@ The repo must live at `~/dotfiles`; the scripts and `.zshrc` reference that path
 | Node (LTS) | nvm |
 | Neovim | built from the `stable` tag in `~/.local/src/neovim`, installed as a `.deb` |
 | tmux plugin manager (TPM) | git clone into `~/.tmux/plugins/tpm` |
+| Yazi | official `.deb` from GitHub releases |
 
 zsh plugins and the powerlevel10k prompt are installed by zinit the first time zsh starts.
 
@@ -42,6 +43,8 @@ To uninstall Neovim: `sudo apt remove neovim`.
 | --- | --- |
 | `.dotfiles/.zshrc`, `.tmux.conf`, `.ideavimrc` | `~/` |
 | `.dotfiles/.local/bin/tmux-sessionizer` | `~/.local/bin/` |
+| `.dotfiles/.local/bin/tmux-dired` | `~/.local/bin/` |
+| `.dotfiles/yazi/theme.toml`, `keymap.toml` | `~/.config/yazi/` |
 
 ### After setup
 

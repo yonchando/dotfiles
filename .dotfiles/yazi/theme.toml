@@ -1,0 +1,71 @@
+# Dracula colors (same as the tmux theme). Yazi's defaults use the terminal's
+# dark blue/red/magenta, which are hard to read on a dark background.
+# Anything not set here keeps Yazi's default.
+
+[mgr]
+cwd          = { fg = "#8be9fd", bold = true }
+border_style = { fg = "#6272a4" }
+
+[tabs]
+active   = { fg = "#282a36", bg = "#bd93f9", bold = true }
+inactive = { fg = "#f8f8f2", bg = "#44475a" }
+
+[mode]
+normal_main = { fg = "#282a36", bg = "#bd93f9", bold = true }
+normal_alt  = { fg = "#f8f8f2", bg = "#44475a" }
+select_main = { fg = "#282a36", bg = "#50fa7b", bold = true }
+select_alt  = { fg = "#f8f8f2", bg = "#44475a" }
+unset_main  = { fg = "#282a36", bg = "#ff5555", bold = true }
+unset_alt   = { fg = "#f8f8f2", bg = "#44475a" }
+
+[status]
+perm_sep   = { fg = "#6272a4" }
+perm_type  = { fg = "#50fa7b" }
+perm_read  = { fg = "#f1fa8c" }
+perm_write = { fg = "#ff5555" }
+perm_exec  = { fg = "#8be9fd" }
+
+[which]
+border = { fg = "#bd93f9" }
+
+[confirm]
+border = { fg = "#bd93f9" }
+title  = { fg = "#bd93f9" }
+
+[spot]
+border  = { fg = "#bd93f9" }
+title   = { fg = "#bd93f9" }
+tbl_col = { fg = "#8be9fd" }
+
+[pick]
+border = { fg = "#bd93f9" }
+active = { fg = "#ff79c6", bold = true }
+
+[input]
+border = { fg = "#bd93f9" }
+
+[cmp]
+border = { fg = "#bd93f9" }
+
+[tasks]
+border  = { fg = "#bd93f9" }
+hovered = { fg = "#ff79c6", bold = true }
+
+[help]
+border = { fg = "#bd93f9" }
+chord  = { fg = "#8be9fd" }
+
+# Replaces Yazi's whole list: same rules, brighter colors. First match wins.
+[filetype]
+rules = [
+    { mime = "**/image/*", fg = "#f1fa8c" },
+    { mime = "**/{audio,video}/*", fg = "#ff79c6" },
+    { mime = "**/application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "#ff5555" },
+    { mime = "**/application/{pdf,doc,rtf}", fg = "#ffb86c" },
+    { mime = "vfs/{absent,stale}", fg = "#6272a4" },
+    { url = "*", is = "orphan", bg = "#ff5555" },
+    { url = "*", is = "exec", fg = "#50fa7b" },
+    { url = "*", is = "dummy", bg = "#ff5555" },
+    { url = "*/", is = "dummy", bg = "#ff5555" },
+    { url = "*/", fg = "#8be9fd", bold = true },
+]

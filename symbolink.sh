@@ -19,6 +19,7 @@ link() {
 
 link_local_bin() {
     link "$DOTFILES/.dotfiles/.local/bin/tmux-sessionizer" "$HOME/.local/bin/tmux-sessionizer"
+    link "$DOTFILES/.dotfiles/.local/bin/tmux-dired" "$HOME/.local/bin/tmux-dired"
     link "$DOTFILES/.dotfiles/.local/bin/pvm" "$HOME/.local/bin/pvm"
 }
 
@@ -39,6 +40,11 @@ link_dotfile() {
     done
 }
 
+link_yazi() {
+    link "$DOTFILES/.dotfiles/yazi/theme.toml" "$HOME/.config/yazi/theme.toml"
+    link "$DOTFILES/.dotfiles/yazi/keymap.toml" "$HOME/.config/yazi/keymap.toml"
+}
+
 link_fd() {
     link "$(which fdfind)" "$HOME/.local/bin/fd"
 }
@@ -57,6 +63,7 @@ link_nvim_plugin() {
 main() {
     link_local_bin
     link_dotfile
+    link_yazi
     link_fd
     link_nvim_plugin
 }

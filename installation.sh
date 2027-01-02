@@ -304,6 +304,30 @@ install_fzf() {
     "$dir/bin/fzf" --version
 }
 
+# Yazi file manager (used by tmux-dired): .deb from GitHub, since apt has no package
+install_yazi() {
+    local repo="https://github.com/sxyazi/yazi/releases" version current deb
+
+    # Latest release, e.g. "26.9.1" (/latest redirects to /tag/v26.9.1)
+    version="$(curl -fsSLI -o /dev/null -w '%{url_effective}' "$repo/latest")"
+    version="${version##*/v}"
+
+    # Version installed now (empty if none)
+    if command -v yazi >/dev/null 2>&1; then
+        current="$(yazi --version | awk '$1 == "Version:" {print $2}')"
+    fi
+
+    if [[ "$current" != "$version" ]]; then
+        echo "Installing yazi $version ..."
+        deb="yazi-$(uname -m)-unknown-linux-gnu.deb"
+        curl -fsSL "$repo/download/v${version}/${deb}" -o "/tmp/${deb}"
+        sudo apt install -y "/tmp/${deb}"
+        rm "/tmp/${deb}"
+    fi
+
+    yazi --version
+}
+
 # Step name -> function, in install order (used when no args are given)
 STEPS=(
     packages:install_packages
@@ -321,6 +345,7 @@ STEPS=(
     nvim_plugin:install_nvim_plugin
     tmux:install_tmux_plugin
     fzf:install_fzf
+    yazi:install_yazi
 )
 
 usage() {

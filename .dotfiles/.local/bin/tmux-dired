@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Browse folders with Yazi in a temporary tmux window, then open the chosen one.
+# In Yazi: q = use the current folder, Q = cancel.
+set -uo pipefail
+
+# The window closes when the script ends, so wait for a key to show the error
+die() {
+    printf '\ntmux-dired: %s\n' "$1" >&2
+    read -rsn1 -p "Press any key to close"
+    exit 1
+}
+
+[[ -n "${TMUX:-}" ]] || { echo "tmux-dired: run this inside tmux" >&2; exit 1; }
+command -v yazi >/dev/null 2>&1 || die "yazi not found (run './setup.sh yazi')"
+
+# Pane we came from: the active pane of the previous window ("!").
+# $TMUX ends with the id of this session.
+session="\$${TMUX##*,}"
+pane=$(tmux display-message -p -t "$session:!" '#{pane_id}') || die "no target pane"
+
+cwd_file=$(mktemp) || die "mktemp failed"
+trap 'rm -f "$cwd_file"' EXIT
+
+yazi --cwd-file="$cwd_file" "$PWD"
+dir=$(<"$cwd_file")
+rm -f "$cwd_file"
+
+# Q leaves the file empty
+[[ -n "$dir" ]] || exit 0
+[[ -d "$dir" ]] || die "not a folder: $dir"
+
+clear
+printf '%s\n\n  s  session\n  w  window\n  p  split\n  c  cd in current pane\n  q  cancel\n\n' "$dir"
+read -rsn1 -p "Open as: " key
+
+case "$key" in
+    s|S)
+        # Same naming as tmux-sessionizer, so both open the same session
+        name=$(basename "$dir" | tr .: _)
+        if ! tmux has-session -t "=$name" 2>/dev/null; then
+            tmux new-session -ds "$name" -c "$dir" || die "could not create session $name"
+        fi
+        tmux switch-client -t "=$name" || die "could not switch to $name"
+        ;;
+    w|W)
+        # Turn this temporary window into the new one
+        cd -- "$dir" || die "could not enter $dir"
+        exec "${SHELL:-zsh}"
+        ;;
+    p|P) tmux split-window -h -t "$pane" -c "$dir" || die "could not split" ;;
+    c|C)
+        # Typing "cd" into nvim, ssh, etc. would do harm: only allow shells
+        cmd=$(tmux display-message -p -t "$pane" '#{pane_current_command}')
+        case "$cmd" in
+            zsh|bash|sh) ;;
+            *) die "the pane is running '$cmd', not a shell" ;;
+        esac
+        [[ $(tmux display-message -p -t "$pane" '#{pane_in_mode}') == 0 ]] \
+            || tmux send-keys -t "$pane" -X cancel
+        # C-u clears a half-typed command first
+        tmux send-keys -t "$pane" C-u
+        tmux send-keys -t "$pane" -l "cd -- $(printf '%q' "$dir")"
+        tmux send-keys -t "$pane" Enter
+        ;;
+esac
