@@ -20,3 +20,6 @@ setopt hist_find_no_dups
 
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}' 'r:|=*' 'l:|=* r:|=*'
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+
+# Own Neovim plugins (github.com/yonchando/<name>) cloned by ./setup.sh nvim_plugin
+export NVIM_PLUGINS="http.nvim maven.nvim docker.nvim angular.nvim dbms.nvim go.nvim multicursor.nvim"

@@ -10,9 +10,10 @@ install_packages() {
 }
 
 LOCAL_ZSH="$HOME/dotfiles/.dotfiles/.local.zsh"
+CONFIG_ZSH="$HOME/dotfiles/.dotfiles/.config.zsh"
 
-# Config variables in .local.zsh that install steps read
-LOCAL_ZSH_VARS=(WORKING_DIR NVIM_PLUGINS PROJECT_PATH)
+# Machine-local config variables kept in .local.zsh
+LOCAL_ZSH_VARS=(WORKING_DIR PROJECT_PATH)
 
 # Append 'export <NAME>=""' to .local.zsh if it isn't there (never overwrites)
 ensure_local_zsh_var() {
@@ -24,17 +25,17 @@ ensure_local_zsh_var() {
     fi
 }
 
-# Print the value of <NAME> from .local.zsh (falls back to the env var)
-read_local_zsh_var() {
+# Print the value of <NAME> from .config.zsh (falls back to the env var)
+read_config_zsh_var() {
     local name="$1" value=""
-    if [[ -f "$LOCAL_ZSH" ]] && command -v zsh >/dev/null 2>&1; then
-        value="$(zsh -c 'source "$1" >/dev/null 2>&1; print -r -- "${(P)2}"' _ "$LOCAL_ZSH" "$name")"
+    if [[ -f "$CONFIG_ZSH" ]] && command -v zsh >/dev/null 2>&1; then
+        value="$(zsh -c 'source "$1" >/dev/null 2>&1; print -r -- "${(P)2}"' _ "$CONFIG_ZSH" "$name")"
     fi
     printf '%s' "${value:-${!name:-}}"
 }
 
 warn_empty_var() {
-    echo "Warning: $1 is empty in $LOCAL_ZSH, skipping $2" >&2
+    echo "Warning: $1 is empty in $CONFIG_ZSH, skipping $2" >&2
 }
 
 set_default_shell() {
@@ -254,13 +255,13 @@ install_neovim() {
     nvim --version | head -n1
 }
 
-# Own plugins (NVIM_PLUGINS in .local.zsh): clone or update in ~/code/lua/nvim_plugin
+# Own plugins (NVIM_PLUGINS in .config.zsh): clone or update in ~/code/lua/nvim_plugin
 # (symbolink.sh's link_nvim_plugin links them into nvim's pack start dir)
 install_nvim_plugin() {
     local root="$HOME/code/lua/nvim_plugin"
     local plugins name
 
-    plugins="$(read_local_zsh_var NVIM_PLUGINS)"
+    plugins="$(read_config_zsh_var NVIM_PLUGINS)"
     if [[ -z "$plugins" ]]; then
         warn_empty_var NVIM_PLUGINS nvim_plugin
         return
