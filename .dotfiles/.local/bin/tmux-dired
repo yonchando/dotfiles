@@ -21,17 +21,21 @@ pane=$(tmux display-message -p -t "$session:!" '#{pane_id}') || die "no target p
 cwd_file=$(mktemp) || die "mktemp failed"
 trap 'rm -f "$cwd_file"' EXIT
 
-yazi --cwd-file="$cwd_file" "$PWD"
-dir=$(<"$cwd_file")
-rm -f "$cwd_file"
+dir=$PWD
+while true; do
+    # Empty the file first: Q doesn't write it, and "b" may have left a folder in it
+    : > "$cwd_file"
+    yazi --cwd-file="$cwd_file" "$dir"
+    dir=$(<"$cwd_file")
 
-# Q leaves the file empty
-[[ -n "$dir" ]] || exit 0
-[[ -d "$dir" ]] || die "not a folder: $dir"
+    [[ -n "$dir" ]] || exit 0
+    [[ -d "$dir" ]] || die "not a folder: $dir"
 
-clear
-printf '%s\n\n  s  session\n  w  window\n  p  split\n  c  cd in current pane\n  q  cancel\n\n' "$dir"
-read -rsn1 -p "Open as: " key
+    clear
+    printf '%s\n\n  s  session\n  w  window\n  p  split\n  c  cd in current pane\n  b  back to Yazi\n  q  cancel\n\n' "$dir"
+    read -rsn1 -p "Open as: " key
+    [[ "$key" == [bB] ]] || break
+done
 
 case "$key" in
     s|S)
@@ -45,6 +49,7 @@ case "$key" in
     w|W)
         # Turn this temporary window into the new one
         cd -- "$dir" || die "could not enter $dir"
+        rm -f "$cwd_file"   # exec skips the EXIT trap
         exec "${SHELL:-zsh}"
         ;;
     p|P) tmux split-window -h -t "$pane" -c "$dir" || die "could not split" ;;
